@@ -35,18 +35,54 @@ a{color:var(--brand)}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{max-width:1320px;margin:0 auto;padding-inline:max(20px,3.2vw)}
 
-/* navy band */
-.band{background:var(--navy);color:var(--on);padding-bottom:30px}
+/* global navigation */
+html{scroll-padding-top:62px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.nav{position:sticky;top:0;z-index:30;background:var(--navy);color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.nav :focus-visible{outline-color:#fff}
+.navin{display:flex;align-items:center;gap:16px;height:62px}
+.mark{display:flex;align-items:center;gap:12px;font:600 21px/1 var(--cond);color:#fff;text-decoration:none;white-space:nowrap}
+.links{display:flex;gap:4px;margin-left:14px}
+.links a{color:var(--on-2);text-decoration:none;font-weight:500;padding:8px 12px;border-radius:6px;white-space:nowrap;transition:color .2s,background .2s}
+.links a:hover{color:#fff}
+.links a[aria-current=page]{color:#fff;background:rgba(255,255,255,.1)}
+
+/* home: the HUB world, the camera follows the scroll */
+.home{position:relative;height:560vh;background:var(--paper)}
+.stage{position:sticky;top:62px;height:calc(100vh - 62px);overflow:hidden;background:var(--paper)}
+@supports(height:100dvh){.stage{height:calc(100dvh - 62px)}}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+.home.ready #world{opacity:1}
+.home.flat .stage{background:linear-gradient(165deg,#eef1f7 0%,#dfe5f2 60%,#cfd8ec 100%)}
+.story{position:absolute;top:0;bottom:0;left:calc(max(0px,(100vw - 1320px)/2) + max(20px,3.2vw));width:min(440px,40vw);pointer-events:none}
+.chap{position:absolute;left:0;right:0;top:50%;transform:translateY(calc(-50% + 16px));opacity:0;visibility:hidden;pointer-events:auto;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:10px;padding:26px 28px 24px;box-shadow:0 24px 48px -30px rgba(20,27,52,.45);transition:opacity .35s ease,transform .5s var(--ease),visibility 0s .35s}
+.chap.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .45s ease .08s,transform .6s var(--ease) .08s,visibility 0s}
+.chap h2{font:600 clamp(28px,2.6vw,38px)/1.06 var(--cond);letter-spacing:-.005em;margin-bottom:12px;text-wrap:balance}
+.chap p{color:var(--ink-2);font-size:16.5px;line-height:1.55}
+.chap .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chap .btn{min-height:44px;padding:0 18px;font-size:15.5px;text-decoration:none}
+.cue{display:flex;align-items:center;gap:6px;margin-top:16px!important;font-size:14px!important;color:var(--mute)!important}
+.cue .ic{width:16px;height:16px;animation:nudge 1.6s ease-in-out infinite}
+.chapnav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:2px;padding:5px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px -20px rgba(20,27,52,.45);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.chapnav::-webkit-scrollbar{display:none}
+.chapnav button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:500;white-space:nowrap;transition:background .25s,color .25s}
+.chapnav button:hover{color:var(--ink)}
+.chapnav button[aria-current=step]{background:var(--navy);color:#fff}
+.chapnav .ic{width:17px;height:17px}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(23,36,107,.08)}
+.prog i{position:absolute;inset:0;background:var(--brand);transform-origin:0 50%;transform:scaleX(0)}
+@keyframes nudge{50%{transform:translateY(4px)}}
+
+/* navy band of the sorting tool */
+.band{background:var(--navy);color:var(--on);padding:28px 0 30px}
 .band :focus-visible{outline-color:#fff}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:16px;border-bottom:1px solid rgba(255,255,255,.12)}
-.mark{display:flex;align-items:center;gap:12px;font:600 21px/1 var(--cond)}
 .mark svg{width:32px;height:32px;flex:none}
 .plate{font:600 13px/1 var(--cond);border:1.5px solid rgba(255,255,255,.55);border-radius:3px;padding:4px 7px 3px}
 .top-r{display:flex;align-items:center;gap:18px;color:var(--on-2);font-size:14.5px}
 .ghost{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,.34);background:none;color:#fff;font-weight:500;transition:background .2s,border-color .2s}
 .ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.65)}
 
-.intake{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;margin-top:22px}
+.intake{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px}
 .slot{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:14px;padding:12px 16px;border:1px dashed rgba(255,255,255,.32);border-radius:8px;background:rgba(255,255,255,.035);cursor:pointer;transition:border-color .2s,background .2s}
 .slot:hover,.slot.over{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.08)}
 .slot.ok{border-style:solid;border-color:rgba(255,255,255,.28)}
@@ -236,26 +272,84 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
  .two,.three,.map{grid-template-columns:1fr}
  .ghost span{display:none}
  .mark{font-size:19px;gap:10px}
+ .home{height:520vh}
+ .story{left:12px;right:12px;width:auto;top:auto;bottom:78px;height:0}
+ .chap{top:auto;bottom:0;transform:translateY(16px);padding:18px 18px 16px}
+ .chap.on{transform:none}
+ .chap h2{font-size:25px;margin-bottom:8px}
+ .chap p{font-size:15px}
+ .chap .cta{margin-top:14px}
+ .cue{display:none!important}
+ .chapnav{bottom:14px}
+ .chapnav button{padding:0 11px}
+ .chapnav button:not([aria-current=step]) span{display:none}
  .slipfoot>span{display:none}
 }
+@media(max-width:560px){.mark .name{display:none}.links{margin-left:4px}.links a{padding:8px 9px}}
 @media(max-width:430px){.plate{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<header class="nav" id="nav">
+ <div class="wrap navin">
+  <a class="mark" href="#trang-chu">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 16h9M12 16c5.5 0 5.5-9 12-9h4M12 16h16M12 16c5.5 0 5.5 9 12 9h4"/></g><circle cx="28" cy="7" r="2.6" fill="#ef5d1c"/></svg>
+   <span class="name">Phân luồng khiếu nại</span><span class="plate" id="hubName">HCM HUB</span>
+  </a>
+  <nav class="links" aria-label="Trang">
+   <a href="#trang-chu" id="lkHome" aria-current="page">Trang chủ</a>
+   <a href="#phan-luong" id="lkTool" aria-current="false">Phân luồng</a>
+  </nav>
+  <div class="top-r">
+   <span class="today" id="today"></span>
+   <button class="ghost" id="openRules" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Quy tắc lọc</span></button>
+  </div>
+ </div>
+</header>
+
+<section class="home" id="trang-chu" aria-label="Trang chủ">
+ <div class="stage" id="stage">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <div class="story">
+   <article class="chap on">
+    <h2>Đi theo một kiện hàng qua HCM HUB</h2>
+    <p>Mỗi khiếu nại bám theo một kiện hàng. Kéo xuống để xem kiện hàng đi qua những đâu, và vì sao chỉ một phần nhỏ khiếu nại thật sự cần HUB xử lý.</p>
+    <div class="cta"><a class="btn primary" href="#phan-luong">Vào phân luồng</a><button class="btn" data-go="1">Xem hành trình</button></div>
+    <p class="cue"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>Kéo xuống để đi tiếp</p>
+   </article>
+   <article class="chap" aria-hidden="true">
+    <h2>Bưu cục gom hàng và xuất về HUB</h2>
+    <p>Bưu cục quét phát hàng rồi chất lên xe gom. Nếu bưu cục báo đã xuất mà HUB chưa quét nhập, bưu cục cần gửi kèm link CCTV xuất kho.</p>
+   </article>
+   <article class="chap" aria-hidden="true">
+    <h2>HUB nhập kho và chia hàng theo tuyến</h2>
+    <p>Băng chuyền đưa từng kiện về đúng máng. Mỗi lần quét ở đây là một dòng trong file hành trình mà công cụ dùng để đối chiếu với khiếu nại.</p>
+   </article>
+   <article class="chap" aria-hidden="true">
+    <h2>Xe trục chạy tới các HUB và DC</h2>
+    <p>CT HUB, SDC và DC nhận hàng sau 1 ngày, BN HUB sau 2 ngày. Khiếu nại thiếu hàng gửi đến trước hạn đó được xếp vào luồng chờ thêm.</p>
+   </article>
+   <article class="chap" aria-hidden="true">
+    <h2>Khiếu nại về đúng luồng trong vài giây</h2>
+    <p>Thả file CRM và file hành trình. Công cụ đối chiếu từng mã vận đơn, đóng các case đã có hành trình mới và chỉ giữ lại case cần HUB xử lý.</p>
+    <div class="cta"><a class="btn primary" href="#phan-luong">Bắt đầu phân luồng</a></div>
+   </article>
+  </div>
+  <nav class="chapnav" id="chapnav" aria-label="Các chặng của hành trình">
+   <button aria-current="step"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Tổng quan</span></button>
+   <button aria-current="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6"/><path d="M10 20v-5h4v5"/></svg><span>Bưu cục</span></button>
+   <button aria-current="false"><svg class="ic" viewBox="0 0 24 24"><path d="M3 20V9l9-5 9 5v11"/><path d="M7 20v-7h10v7"/><path d="M7 16h10"/></svg><span>HUB phân loại</span></button>
+   <button aria-current="false"><svg class="ic" viewBox="0 0 24 24"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><span>Tuyến trục</span></button>
+   <button aria-current="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 14h4l1.5 2h5L16 14h4"/><path d="M9 9l2 2 4-4"/></svg><span>Xử lý khiếu nại</span></button>
+  </nav>
+  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+ </div>
+</section>
+
+<div id="phan-luong">
 <div class="band">
  <div class="wrap">
-  <header class="top">
-   <div class="mark">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 16h9M12 16c5.5 0 5.5-9 12-9h4M12 16h16M12 16c5.5 0 5.5 9 12 9h4"/></g><circle cx="28" cy="7" r="2.6" fill="#ef5d1c"/></svg>
-    <span class="name">Phân luồng khiếu nại</span><span class="plate" id="hubName">HCM HUB</span>
-   </div>
-   <div class="top-r">
-    <span class="today" id="today"></span>
-    <button class="ghost" id="openRules" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Quy tắc lọc</span></button>
-   </div>
-  </header>
-
   <section class="intake" aria-label="Tải file">
    <label class="slot" id="dCrm">
     <i class="led" aria-hidden="true"></i>
@@ -317,6 +411,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
   </section>
  </div>
 </main>
+</div>
 
 <div class="scrim" id="scrim" hidden></div>
 
@@ -595,6 +690,7 @@ const VI_DAY=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Th
 function counts(){const n=Object.fromEntries(ORDER.map(c=>[c,0]));rows.forEach(x=>n[x.cat]++);return n}
 function render(opts={}){
  const n=counts(),tot=rows.length;
+ document.dispatchEvent(new CustomEvent('lkn:counts',{detail:{n,tot}}));
  if(tot){
   $('title').textContent=n.handle?`${n.handle} trong ${tot} khiếu nại cần HUB xử lý`:`Không có khiếu nại nào cần HUB xử lý`;
   const bits=[];if(n.cctv)bits.push(`${n.cctv} case cần yêu cầu CCTV`);if(n.wait)bits.push(`${n.wait} case chờ thêm`);if(n.miss)bits.push(`${n.miss} case không tìm thấy hành trình`);
@@ -923,6 +1019,332 @@ load();buildTabs();$('hubName').textContent=$('hub').value.trim()||'HUB';render(
 if(document.fonts)document.fonts.ready.then(()=>{moveInk();if(FL)drawFlow(counts(),rows.length,false)});
 if(!window.claude)$('dl').hidden=false;
 else if(claude.use)claude.use('downloads').then(d=>{if(d){dl=d;$('dl').hidden=false}}).catch(()=>{});
+}
+</script>
+<script>
+/* ---------- trang chủ: thế giới 3D của HUB, camera đi theo cuộn trang ---------- */
+{
+const $=id=>document.getElementById(id);
+const home=$('trang-chu'),stage=$('stage'),canvas=$('world');
+const cards=[...document.querySelectorAll('.chap')],steps=[...document.querySelectorAll('#chapnav button')];
+const N=cards.length;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const navH=()=>$('nav').offsetHeight;
+const span=()=>Math.max(1,home.offsetHeight-stage.offsetHeight);
+function prog(){return clamp((navH()-home.getBoundingClientRect().top)/span(),0,1)}
+
+/* chapters and the step bar work with or without 3D */
+let chap=-1;
+function story(){
+ const p=prog(),k=Math.round(p*(N-1));
+ if(k!==chap){chap=k;
+  cards.forEach((el,i)=>{el.classList.toggle('on',i===k);el.setAttribute('aria-hidden',i!==k)});
+  steps.forEach((b,i)=>b.setAttribute('aria-current',i===k?'step':'false'));
+  const b=steps[k];if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ $('progbar').style.transform=`scaleX(${p})`;
+}
+addEventListener('scroll',story,{passive:true});addEventListener('resize',story);story();
+function goChap(k){scrollTo({top:home.offsetTop-navH()+span()*k/(N-1)+1,behavior:reduce.matches?'auto':'smooth'})}
+steps.forEach((b,i)=>b.addEventListener('click',()=>goChap(i)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>goChap(+b.dataset.go)));
+
+/* which part of the page is on screen, for the top links */
+const tool=$('phan-luong');
+new IntersectionObserver(es=>{const onTool=es[0].isIntersecting;$('lkTool').setAttribute('aria-current',onTool?'page':'false');$('lkHome').setAttribute('aria-current',onTool?'false':'page')},{rootMargin:'-45% 0px -45% 0px'}).observe(tool);
+
+/* figures from the sorting tool, shown on the office screen and used to weight the parcels */
+let figures=null;
+document.addEventListener('lkn:counts',e=>{figures=e.detail;if(window.__drawScreen)window.__drawScreen()});
+
+/* load three.js only when the browser can draw WebGL */
+function canGL(){try{const c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl')||c.getContext('experimental-webgl')))}catch(e){return false}}
+if(!canGL())home.classList.add('flat');
+else{
+ const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.async=true;
+ s.onload=()=>{const go=()=>{try{build()}catch(err){console.error(err);home.classList.add('flat')}};
+  if(document.fonts&&document.fonts.ready)Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(go);else go()};
+ s.onerror=()=>home.classList.add('flat');
+ document.head.appendChild(s);
+}
+
+function build(){
+ const T=THREE;
+ const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,innerWidth<760?1.5:2));
+ R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+ const lin=h=>new T.Color(h).convertSRGBToLinear();
+ const S=new T.Scene();const BG=lin(0xeef1f7);S.background=BG;
+ const D=300;S.fog=new T.Fog(BG,D+70,D+360);
+ const cam=new T.OrthographicCamera(-50,50,30,-30,-200,900);
+ S.add(new T.HemisphereLight(lin(0xffffff),lin(0x8d99b8),0.5));
+ const sun=new T.DirectionalLight(lin(0xfff8ef),0.86);
+ sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:1,far:700});
+ sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.3;S.add(sun,sun.target);
+
+ /* palette: the page's navy, white and safety orange, with soft southern greens */
+ const P={ground:0xdfe5ee,pave:0xd6dce7,floor:0xeceff5,road:0xb7bfcf,line:0xffffff,curb:0xd3d9e4,wall:0xf7f8fb,wall2:0xedf0f5,
+  navy:0x17246b,orange:0xef5d1c,glass:0xa9bbe8,glassD:0x3c4fa8,roof:0xdfe4ed,dark:0x262b3f,belt:0x3a425f,rail:0xaeb7cb,
+  kraft:0xc99a66,kraft2:0xb88955,leaf:0x7cb99b,leaf2:0x5f9f83,trunk:0x9b7c60,palm:0x67a780,water:0xb3cff0,
+  rice1:0xd2e6c6,rice2:0xc3ddb6,rice3:0xdcebd2,grey:0x9ea7bb,steel:0x5d6785,white:0xffffff};
+ const LANE=[0xef5d1c,0x5877ff,0xd49a16,0x22a892,0xa1a9d2,0x4e5ea2];
+ const mats=new Map();
+ const M=hex=>{if(!mats.has(hex))mats.set(hex,new T.MeshLambertMaterial({color:lin(hex)}));return mats.get(hex)};
+
+ /* batching: every static part of one colour becomes one mesh */
+ let BATCH=new Map();
+ const eu=new T.Euler(),qu=new T.Quaternion(),ve=new T.Vector3(),sc=new T.Vector3(),m4=new T.Matrix4();
+ function put(hex,geo,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
+  const g=geo.index?geo.toNonIndexed():geo.clone();
+  m4.compose(ve.set(x,y,z),qu.setFromEuler(eu.set(rx,ry,rz,'YXZ')),sc.set(sx,sy,sz));g.applyMatrix4(m4);
+  if(!BATCH.has(hex))BATCH.set(hex,[]);BATCH.get(hex).push(g)}
+ const GB=new T.BoxGeometry(1,1,1),GW=new T.CylinderGeometry(1,1,1,12),GT=new T.CylinderGeometry(.5,.5,1,7),GI=new T.IcosahedronGeometry(1,0);
+ const box=(hex,x,y,z,w,h,d,ry=0)=>put(hex,GB,x,y+h/2,z,0,ry,0,w,h,d);
+ function merge(list){let n=0;for(const g of list)n+=g.attributes.position.count;
+  const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
+  for(const g of list){pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count}
+  const out=new T.BufferGeometry();out.setAttribute('position',new T.BufferAttribute(pos,3));out.setAttribute('normal',new T.BufferAttribute(nor,3));out.computeBoundingSphere();return out}
+ function flush(parent,own){const out=[];for(const [hex,list] of BATCH){
+  const mat=own?new T.MeshLambertMaterial({color:lin(hex),transparent:true}):M(hex);
+  const mesh=new T.Mesh(merge(list),mat);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);out.push(mesh)}
+  BATCH=new Map();return out}
+ function model(fn){const keep=BATCH;BATCH=new Map();fn();const out=new Map();for(const [h,l] of BATCH)out.set(h,merge(l));BATCH=keep;return out}
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+ /* signs: text drawn on a canvas */
+ function sign(text,w,h,{bg='#17246b',fg='#ffffff',size=.62}={}){
+  const cv=document.createElement('canvas');cv.width=1024;cv.height=Math.max(64,Math.round(1024*h/w));const g=cv.getContext('2d');
+  g.fillStyle=bg;g.fillRect(0,0,cv.width,cv.height);g.fillStyle=fg;
+  let px=Math.round(cv.height*size);g.font=`700 ${px}px "Barlow Semi Condensed","Barlow",system-ui,sans-serif`;
+  while(g.measureText(text).width>cv.width*.9&&px>10){px-=4;g.font=`700 ${px}px "Barlow Semi Condensed","Barlow",system-ui,sans-serif`}
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,cv.width/2,cv.height/2+px*.06);
+  const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;tx.anisotropy=R.capabilities.getMaxAnisotropy();
+  return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx}))}
+ function place(mesh,x,y,z,ry=0,parent=S){mesh.position.set(x,y,z);mesh.rotation.y=ry;parent.add(mesh);return mesh}
+
+ /* ground, highway, canal */
+ const ground=new T.Mesh(new T.PlaneGeometry(1100,640),M(P.ground));ground.rotation.x=-Math.PI/2;ground.position.set(-60,0,0);ground.receiveShadow=true;S.add(ground);
+ box(P.road,-78,0,30,676,.1,18);
+ box(P.line,-78,.1,21.5,676,.02,.25);box(P.line,-78,.1,38.5,676,.02,.25);
+ box(P.curb,-78,.1,30,676,.6,.7);
+ for(let x=-412;x<256;x+=9){box(P.line,x,.1,25.5,4,.02,.22);box(P.line,x,.1,34.5,4,.02,.22)}
+ // branch towards BN HUB
+ {const ax=-205,az=21,bx=-335,bz=-157,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz),ry=Math.atan2(dx,dz);
+  box(P.road,(ax+bx)/2,0,(az+bz)/2,9,.1,len,ry);
+  for(const o of [-4.3,4.3])put(P.line,GB,(ax+bx)/2+Math.cos(ry)*o,.11,(az+bz)/2-Math.sin(ry)*o,0,ry,0,.22,.02,len)}
+ // canal and bridge
+ box(P.water,-70,0,-130,12,.04,302);box(P.water,-70,0,150,12,.04,224);
+ for(const z0 of [-280,39])box(P.curb,-76.4,0,z0<0?-130:150,.5,.3,z0<0?302:224),box(P.curb,-63.6,0,z0<0?-130:150,.5,.3,z0<0?302:224);
+ box(P.rail,-70,.1,20.8,16,1,.35);box(P.rail,-70,.1,39.2,16,1,.35);
+ // rice fields west of the canal
+ for(let x=-412;x<-84;x+=24)for(const [z0,z1] of [[-130,17],[43,170]])for(let z=z0;z<=z1-17;z+=18){
+  box([P.rice1,P.rice2,P.rice3][Math.floor(rnd()*3)],x+12,0,z+9,22.6,.07,16.6)}
+
+ /* trees */
+ function tree(x,z,s=1){put(P.trunk,GT,x,.9*s,z,0,0,0,.55*s,1.8*s,.55*s);put(rnd()<.5?P.leaf:P.leaf2,GI,x,2.7*s,z,0,rnd()*3,0,1.7*s,1.9*s,1.7*s)}
+ function palm(x,z,h=6.5+rnd()*2){put(P.trunk,GT,x,h/2,z,0,0,0,.42,h,.42);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2+rnd()*.6;put(P.palm,GB,x+Math.sin(a)*1.3,h-.25,z+Math.cos(a)*1.3,.42,a,0,.55,.14,3.1)}}
+ for(let z=-120;z<16;z+=9+rnd()*4){palm(-79.5,z);palm(-60.5,z+4)}
+ for(let z=46;z<150;z+=9+rnd()*4){palm(-79.5,z);palm(-60.5,z+3)}
+ for(let x=-400;x<-90;x+=14+rnd()*8){palm(x,17.5);if(rnd()<.6)palm(x+5,43)}
+
+ /* the post offices: three stations around a small square */
+ const SX=110;
+ box(P.pave,SX+6,0,-2,52,.1,30);
+ const shops=[[SX-12,-8,12,7.5,9,'BƯU CỤC FS'],[SX+3,-9,11,10,10,'BƯU CỤC DS'],[SX+18,-8,12,7,9,'BƯU CỤC SFS']];
+ for(const [x,z,w,h,d] of shops){
+  box(P.wall,x,0,z,w,h,d);box(P.navy,x,h,z,w+.2,.45,d+.2);box(P.roof,x,h+.45,z,w-.6,.2,d-.6);
+  box(P.glass,x-w*.2,.1,z+d/2+.02,w*.36,2.5,.08);box(P.navy,x+w*.24,.1,z+d/2+.02,2.3,2.8,.08);
+  put(P.orange,GB,x,3.35,z+d/2+1,.26,0,0,w*.92,.16,2.2);
+  if(h>9)box(P.glass,x,5.4,z+d/2+.02,w*.8,1.6,.08);
+  box(P.grey,x-w*.2,h+.65,z-1,2.2,1,1.8);box(P.grey,x+w*.22,h+.65,z+1.2,1.6,.8,1.6);
+ }
+ for(const [x,z,w,h,d,t] of shops)place(sign(t,w*.78,1.45,{size:.56}),x,h-1.25,z+d/2+.07);
+ for(let i=0;i<14;i++){const x=SX-16+rnd()*40,z=1.5+rnd()*3.5,s=.7+rnd()*.5;box(rnd()<.5?P.kraft:P.kraft2,x,0,z,s,s*.8,s,rnd())}
+ for(const [x,z] of [[SX-24,-14],[SX-26,2],[SX+30,-14],[SX+33,0],[SX-20,12],[SX+26,12],[SX+38,8]])tree(x,z,.9+rnd()*.3);
+ box(P.road,SX-6,0,13,4.2,.13,16);box(P.road,SX+2,0,13,4.2,.13,16);
+
+ /* HCM HUB: walls at the back stay, the front walls drop and the roof lifts in chapter 2 */
+ const HX0=-28,HX1=28,HZ0=-26,HZ1=4,HH=9,HZ=(HZ0+HZ1)/2;
+ box(P.pave,0,0,-5,76,.1,52);
+ box(P.floor,0,.1,HZ,56,.16,30);
+ box(P.wall2,0,0,HZ0+.25,56,HH,.5);box(P.wall2,HX0+.25,0,HZ,.5,HH,30);
+ box(P.navy,0,0,HZ0+.55,56,.9,.08);
+ // conveyor: infeed from the docks, a loop, six chutes into six coloured bins
+ const BY=.85,BT=1.15;
+ const belt=(x,z,w,d)=>{box(P.belt,x,BY,z,w,BT-BY,d);for(let i=-1;i<=1;i+=2){if(w>d)box(P.rail,x,BT,z+i*(d/2-.06),w,.18,.12);else box(P.rail,x+i*(w/2-.06),BT,z,.12,.18,d)}};
+ belt(-18,-.5,1.6,7.4);belt(0,-4,37.6,1.6);belt(18,-8,1.6,9.6);belt(0,-12,37.6,1.6);
+ for(let x=-16;x<=16;x+=4){box(P.steel,x,0,-4,.25,BY,.25);box(P.steel,x,0,-12,.25,BY,.25)}
+ const CHX=[12,7,2,-3,-8,-13];
+ CHX.forEach((x,k)=>{put(LANE[k],GB,x,.8,-15.6,-.09,0,0,1.8,.14,5.6);
+  const bz=-18.4;box(LANE[k],x,0,bz,3.8,.45,.22);box(LANE[k],x,0,bz-1.7,3.8,1.4,.22);box(LANE[k],x-1.8,0,bz-.85,.22,1.4,1.9);box(LANE[k],x+1.8,0,bz-.85,.22,1.4,1.9);
+  for(let i=0;i<3;i++)box(rnd()<.5?P.kraft:P.kraft2,x-1+rnd()*2,.1,bz-.85+(rnd()-.5)*.8,.8,.65,.8,rnd())});
+ // racks along the north wall
+ for(const [x0,x1] of [[-25,-7],[7,25]])for(const z of [-23.6]){
+  for(let x=x0;x<=x1;x+=4.5)box(P.navy,x,0,z,.18,5.2,2.4);
+  for(const y of [1.3,2.8,4.3]){box(P.grey,(x0+x1)/2,y,z,x1-x0+.4,.12,2.4);
+   for(let x=x0+.8;x<x1;x+=1.15+rnd()*.5){if(rnd()<.18)continue;const s=.7+rnd()*.35;box(rnd()<.5?P.kraft:P.kraft2,x,y+.12,z+(rnd()-.5)*.6,s,s*.8,s*1.2)}}}
+ for(let i=0;i<10;i++){const x=-8+rnd()*22,z=0+rnd()*2.4;box(P.kraft2,x,.26,z,1.2,.12,1.2);box(P.kraft,x,.38,z,1,.9,1)}
+ // docked trucks are part of the fleet below; yard markings
+ for(let x=-21;x<=21;x+=6)box(P.line,x,.1,12,.2,.02,14);
+ for(const [x,z] of [[-40,-26],[-41,-12],[-40,4],[40,-30],[-34,22],[34,23],[-12,-31],[10,-31]])tree(x,z,1+rnd()*.3);
+ flush(S);
+
+ const front=new T.Group();S.add(front);
+ box(P.wall,0,0,HZ1-.25,56,HH,.5);box(P.wall,HX1-.25,0,HZ,.5,HH,30);
+ box(P.navy,0,0,HZ1+.02,56.1,1.15,.08);box(P.navy,HX1+.02,0,HZ,.08,1.15,30.1);
+ for(let x=-21;x<=21;x+=6){box(P.orange,x,1.15,HZ1+.04,4,4.1,.1);box(P.dark,x,.9,HZ1+.3,4.6,.3,.5)}
+ box(P.glass,HX1+.04,6.1,HZ,.08,1.3,26);
+ const frontMeshes=flush(front,false);
+
+ const roof=new T.Group();S.add(roof);
+ box(P.roof,0,HH,HZ,57,.6,31);
+ box(P.navy,0,HH+.6,HZ1+.05,57,.55,.3);box(P.navy,0,HH+.6,HZ0-.05,57,.55,.3);box(P.navy,HX0-.05,HH+.6,HZ,.3,.55,31);box(P.navy,HX1+.05,HH+.6,HZ,.3,.55,31);
+ for(const z of [-21,-15,-9,-3])box(0xf3f7ff,0,HH+.6,z,46,.14,2.2);
+ box(P.grey,-18,HH+.6,-18,4,1.5,3);box(P.grey,-12,HH+.6,-18,3,1.2,3);box(P.grey,20,HH+.6,-6,3.5,1.3,3);
+ box(P.steel,-7,HH+.6,HZ1-.6,.3,3.6,.3);box(P.steel,7,HH+.6,HZ1-.6,.3,3.6,.3);
+ const roofMeshes=flush(roof,true);
+ const hubSign=place(sign('HCM HUB',16,3.4),0,HH+3.2,HZ1-.35,0,roof);
+ hubSign.material.transparent=true;roofMeshes.push(hubSign);
+
+ /* highway gantry with the transit days the tool uses */
+ const GX=-150;
+ box(P.steel,GX,0,19.6,.7,9.4,.7);box(P.steel,GX,0,40.4,.7,9.4,.7);box(P.steel,GX,8.2,30,.7,.9,21.5);
+ flush(S);
+ place(sign('BN HUB  2 ngày',9.4,3.1,{size:.52}),GX+.45,7.2,25.4,Math.PI/2);
+ place(sign('CT HUB  1 ngày',9.4,3.1,{size:.52}),GX+.45,7.2,34.6,Math.PI/2);
+
+ /* the HUB office where complaints are answered */
+ const OX=54,OZ=-26,OW=20,OD=14,FL=3.6,NF=4,OH=FL*NF;
+ box(P.pave,OX+1,0,OZ+10,30,.1,36);
+ box(P.glassD,OX,0,OZ,OW-.6,OH,OD-.6);
+ box(P.wall,OX,0,OZ,OW,.6,OD);for(let i=1;i<=NF;i++)box(P.wall,OX,i*FL-.3,OZ,OW,.55,OD);
+ for(let x=OX-OW/2+1;x<=OX+OW/2-1;x+=2)box(P.wall,x,0,OZ+OD/2-.2,.22,OH,.22);
+ for(let z=OZ-OD/2+1;z<=OZ+OD/2-1;z+=2)box(P.wall,OX+OW/2-.2,0,z,.22,OH,.22);
+ box(P.grey,OX-4,OH+.25,OZ-2,4,1.4,3);box(P.grey,OX+5,OH+.25,OZ+1,3,1.1,3);
+ box(P.orange,OX-6,3.1,OZ+OD/2+1.3,6,.35,2.6);
+ box(P.navy,OX+2.4,3.4,OZ+OD/2+.2,15.4,8.8,.35);
+ const cars=[[OX-9,-6],[OX-5,-6],[OX-1,-6],[OX+3,-6],[OX+7,-6],[OX+11,-6]];
+ cars.forEach(([x,z],i)=>{const c=[P.white,P.grey,P.navy,P.white,P.orange,P.white][i];if(i===4)return;box(c,x,.35,z,2,1,4.2);box(c,x,1.35,z-.2,1.8,.75,2.3);box(P.glass,x,1.4,z+.97,1.6,.6,.06)});
+ for(const [x,z] of [[OX-14,-40],[OX+14,-38],[OX+17,-22],[OX+16,-10],[OX-14,-14]])tree(x,z,1+rnd()*.3);
+ flush(S);
+
+ // the office screen shows today's sorting result
+ const scv=document.createElement('canvas');scv.width=1024;scv.height=576;
+ const stx=new T.CanvasTexture(scv);stx.encoding=T.sRGBEncoding;stx.anisotropy=R.capabilities.getMaxAnisotropy();
+ const screen=place(new T.Mesh(new T.PlaneGeometry(14.4,8.1),new T.MeshBasicMaterial({map:stx})),OX+2.4,7.8,OZ+OD/2+.4);
+ const FONT='"Barlow Semi Condensed","Barlow",system-ui,sans-serif';
+ window.__drawScreen=function(){
+  const g=scv.getContext('2d'),W=scv.width,H=scv.height;
+  g.fillStyle='#101a52';g.fillRect(0,0,W,H);
+  const n=figures?figures.n:null,tot=figures?figures.tot:0;
+  g.fillStyle='#ffffff';g.textBaseline='alphabetic';
+  if(tot){g.font=`700 250px ${FONT}`;g.fillText(String(n.handle),56,262);
+   const w=g.measureText(String(n.handle)).width;g.font=`700 84px ${FONT}`;g.fillText('cần xử lý',56+w+32,248);
+   g.font=`600 60px ${FONT}`;g.fillStyle='#c3cbef';g.fillText(`trong ${tot} khiếu nại`,56+w+32,160)}
+  else{g.font=`700 132px ${FONT}`;g.fillText('Phân luồng',56,196);g.font=`600 64px ${FONT}`;g.fillStyle='#c3cbef';g.fillText('Thả 2 file để xem kết quả',56,282)}
+  const vals=tot?[n.handle,n.cctv,n.wait,n.miss,n.out,n.close]:[1,1,1,1,1,1],sum=vals.reduce((a,b)=>a+b,0)||1;
+  let x=56;const bw=W-112,gap=6,live=vals.filter(v=>v>0).length;
+  vals.forEach((v,i)=>{if(!v)return;const w=(bw-gap*(live-1))*v/sum;g.fillStyle='#'+LANE[i].toString(16).padStart(6,'0');g.globalAlpha=tot?1:.35;g.fillRect(x,350,Math.max(w,4),120);x+=w+gap});
+  g.globalAlpha=1;g.fillStyle='#909cd2';g.font=`600 46px ${FONT}`;g.fillText(tot?'Sáu luồng, từ cần xử lý tới đóng case':'Sáu luồng khiếu nại',56,535);
+  stx.needsUpdate=true};
+ window.__drawScreen();
+
+ /* vehicles: instanced so a whole fleet is a handful of draw calls */
+ const TRUCK=model(()=>{
+  box(P.dark,0,.45,0,2.1,.45,12);
+  box(P.white,0,1.1,-1.3,2.6,3.5,9.4);
+  box(P.orange,1.31,1.6,-1.3,.04,.45,8.8);box(P.orange,-1.31,1.6,-1.3,.04,.45,8.8);
+  box(P.navy,0,4.6,-1.3,2.62,.2,9.42);
+  box(P.navy,0,.85,4.85,2.5,2.9,2.3);box(P.glass,0,2.55,6.01,2.2,.95,.05);
+  for(const z of [-4.8,-3.6,4.8])for(const x of [-1.12,1.12])put(P.dark,GW,x,.55,z,0,0,Math.PI/2,.55,.5,.55)});
+ const VAN=model(()=>{
+  box(P.white,0,.55,-.5,2.1,2.3,4.4);box(P.orange,1.06,1.25,-.5,.03,.32,4);box(P.orange,-1.06,1.25,-.5,.03,.32,4);
+  box(P.navy,0,.55,2.45,2.1,1.85,1.5);box(P.glass,0,1.6,3.21,1.8,.62,.04);
+  for(const z of [-1.9,2.2])for(const x of [-1,1])put(P.dark,GW,x,.45,z,0,0,Math.PI/2,.45,.4,.45)});
+ function fleet(mdl,n){const ms=[];for(const [h,g] of mdl){const im=new T.InstancedMesh(g,M(h),n);im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(im);ms.push(im)}
+  return{set(i,m){for(const im of ms)im.setMatrixAt(i,m)},commit(){for(const im of ms)im.instanceMatrix.needsUpdate=true}}}
+ function path(pts,closed){const p=pts.map(a=>new T.Vector3(a[0],0,a[1]));if(closed)p.push(p[0].clone());const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+p[i].distanceTo(p[i-1]));return{p,L,len:L[L.length-1]}}
+ function along(pa,s,pos,dir){s=((s%pa.len)+pa.len)%pa.len;let i=1;while(i<pa.L.length-1&&pa.L[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],t=(s-pa.L[i-1])/((pa.L[i]-pa.L[i-1])||1);pos.lerpVectors(a,b,t);if(dir)dir.subVectors(b,a).normalize();return{i,t}}
+ const WB=path([[260,23.5],[-416,23.5]]),BN=path([[260,23.5],[-205,23.5],[-327.3,-148.4]]);
+ const EB=path([[-416,36.5],[260,36.5]]);
+ const LOOP=path([[100,3],[108,3],[108,27.5],[24,27.5],[24,19],[-24,19],[-24,32.5],[100,32.5]],true);
+ const trucks=fleet(TRUCK,14),vans=fleet(VAN,5),vehicles=[];
+ for(let i=0;i<6;i++)vehicles.push({f:trucks,i,pa:i%2?BN:WB,s:i*WB.len/6,v:17});
+ for(let i=0;i<4;i++)vehicles.push({f:trucks,i:6+i,pa:EB,s:i*EB.len/4+40,v:15});
+ for(let i=0;i<3;i++)vehicles.push({f:vans,i,pa:LOOP,s:i*LOOP.len/3,v:10});
+ const fixed=[];
+ for(const [k,x] of [[10,-21],[11,-9],[12,9],[13,21]])fixed.push({f:trucks,i:k,x,z:HZ1+7.8,yaw:0});
+ fixed.push({f:vans,i:3,x:SX-4,z:4.5,yaw:Math.PI/2},{f:vans,i:4,x:SX+12,z:4.8,yaw:-Math.PI/2});
+ const mt=new T.Matrix4(),qt=new T.Quaternion(),Y=new T.Vector3(0,1,0),ONE=new T.Vector3(1,1,1),tp=new T.Vector3(),td=new T.Vector3();
+ for(const v of fixed){v.f.set(v.i,mt.compose(tp.set(v.x,0,v.z),qt.setFromAxisAngle(Y,v.yaw),ONE))}
+
+ /* parcels on the sorting line */
+ const CH_PATH=CHX.map(x=>path([[-18,3],[-18,-4],[18,-4],[18,-12],[x,-12],[x,-19.2]]));
+ const PMAX=64,PAR=new T.InstancedMesh(new T.BoxGeometry(.9,.72,.9),new T.MeshLambertMaterial({color:0xffffff}),PMAX);
+ PAR.frustumCulled=false;PAR.castShadow=true;PAR.receiveShadow=true;S.add(PAR);
+ const shade=[lin(P.kraft),lin(P.kraft2),lin(0xd7ae80)];for(let i=0;i<PMAX;i++)PAR.setColorAt(i,shade[i%3]);PAR.instanceColor.needsUpdate=true;
+ const parcels=[];
+ function pickLane(){const v=figures&&figures.tot?[figures.n.handle,figures.n.cctv,figures.n.wait,figures.n.miss,figures.n.out,figures.n.close]:[8,3,1,1,37,116];
+  const w=v.map(x=>Math.pow(Math.max(x,.4),.55)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;for(let k=0;k<6;k++){r-=w[k];if(r<=0)return k}return 5}
+ for(let i=0;i<46;i++){const k=pickLane();parcels.push({k,s:Math.random()*CH_PATH[k].len*.9})}
+ let spawn=0;
+
+ /* camera stops, one per chapter */
+ const K=[{x:6,y:0,z:-6,zoom:.44,az:40},{x:118,y:0,z:-1,zoom:1.18,az:43},{x:-2,y:2,z:-11,zoom:.93,az:45},{x:-163,y:2,z:22,zoom:1.05,az:40},{x:57,y:6,z:-20,zoom:1.4,az:24}];
+ const EL=34*Math.PI/180;
+ function goal(c){const i=Math.min(K.length-2,Math.floor(c)),f=sstep(.16,.84,c-i),a=K[i],b=K[i+1];
+  const dist=Math.hypot(b.x-a.x,b.z-a.z),dip=dist>100?Math.sin(Math.PI*f)*clamp((dist-100)/180,0,.55):0;
+  return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,az:a.az+(b.az-a.az)*f,zoom:Math.exp(Math.log(a.zoom)+(Math.log(b.zoom)-Math.log(a.zoom))*f)*(1-dip)}}
+ const cur={...K[0],zoom:.3,az:22};
+ const vR=new T.Vector3(),vU=new T.Vector3();
+ function aim(t){
+  const W=stage.clientWidth,H=stage.clientHeight,asp=W/H,wide=W>760;
+  const halfH=34*Math.max(1,1.35/asp)/t.zoom,halfW=halfH*asp;
+  cam.left=-halfW;cam.right=halfW;cam.top=halfH;cam.bottom=-halfH;cam.updateProjectionMatrix();
+  const az=t.az*Math.PI/180;
+  cam.position.set(t.x+Math.sin(az)*Math.cos(EL)*D,t.y+Math.sin(EL)*D,t.z+Math.cos(az)*Math.cos(EL)*D);cam.lookAt(t.x,t.y,t.z);
+  vR.set(1,0,0).applyQuaternion(cam.quaternion);vU.set(0,1,0).applyQuaternion(cam.quaternion);
+  cam.position.addScaledVector(vR,wide?-halfW*.3:0).addScaledVector(vU,wide?0:-halfH*.34);
+  sun.position.set(t.x+70,t.y+130,t.z+45);sun.target.position.set(t.x,0,t.z);sun.target.updateMatrixWorld()}
+ function size(){const W=stage.clientWidth,H=stage.clientHeight;R.setSize(W,H,false)}
+ size();new ResizeObserver(size).observe(stage);
+
+ /* render loop, paused when the home page is off screen or the tab is hidden */
+ let on=true,raf=0,last=performance.now();const born=last;
+ new IntersectionObserver(es=>{on=es[0].isIntersecting;if(on)kick()}).observe(stage);
+ document.addEventListener('visibilitychange',kick);
+ function kick(){if(!raf&&on&&!document.hidden){last=performance.now();raf=requestAnimationFrame(frame)}}
+ function frame(now){
+  raf=0;const dt=Math.min(.05,(now-last)/1000);last=now;const still=reduce.matches;
+  const c=prog()*(N-1),g=goal(still?Math.round(c):c);
+  const k=still?1:1-Math.exp(-dt*(now-born<2400?1.7:5));
+  for(const p of ['x','y','z','az'])cur[p]+=(g[p]-cur[p])*k;cur.zoom=Math.exp(Math.log(cur.zoom)+(Math.log(g.zoom)-Math.log(cur.zoom))*k);
+  aim(cur);
+  // chapter 2 opens the HUB: roof lifts away, front walls drop
+  const L=sstep(0,1,1-Math.abs(c-2)*1.45);
+  roof.position.y=L*16;for(const m of roofMeshes){m.material.opacity=1-L;m.visible=L<.98;m.castShadow=L<.3}
+  front.scale.y=1-.82*L;
+  // vehicles
+  for(const v of vehicles){if(!still)v.s+=v.v*dt;along(v.pa,v.s,tp,td);const yaw=Math.atan2(td.x,td.z);
+   if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*7);
+   v.f.set(v.i,mt.compose(tp,qt.setFromAxisAngle(Y,v.yaw),ONE))}
+  trucks.commit();vans.commit();
+  // parcels
+  if(!still){spawn-=dt;if(spawn<=0&&parcels.length<PMAX){parcels.push({k:pickLane(),s:0});spawn=.38}}
+  for(let i=parcels.length-1;i>=0;i--){const p=parcels[i],pa=CH_PATH[p.k];if(!still)p.s+=4.3*dt;if(p.s>=pa.len){parcels.splice(i,1);continue}
+   const at=along(pa,p.s,tp,null);let y=BT+.36;if(at.i===pa.p.length-1)y=BT+.36-(BT+.36-.62)*at.t;tp.y=y;
+   PAR.setMatrixAt(i,mt.compose(tp,qt.identity(),ONE))}
+  PAR.count=parcels.length;PAR.instanceMatrix.needsUpdate=true;
+  R.render(S,cam);
+  if(!home.classList.contains('ready'))home.classList.add('ready');
+  if(on&&!document.hidden)raf=requestAnimationFrame(frame);
+ }
+ kick();
+}
 }
 </script>
 </body>
