@@ -328,7 +328,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
    </article>
    <article class="chap" aria-hidden="true">
     <h2>Xe trục chạy tới các HUB và DC</h2>
-    <p>CT HUB, SDC và DC nhận hàng sau 1 ngày, BN HUB sau 2 ngày. Khiếu nại thiếu hàng gửi đến trước hạn đó được xếp vào luồng chờ thêm.</p>
+    <p>CT HUB, SDC và DC nhận hàng sau 1 ngày, BN HUB sau 2 ngày. Khiếu nại thiếu hàng gửi đến trước hạn đó được xếp vào luồng Loading.</p>
    </article>
    <article class="chap" aria-hidden="true">
     <h2>Khiếu nại về đúng luồng trong vài giây</h2>
@@ -479,15 +479,15 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
    <li>Ký trạng thái là <b>Biên nhận đặc biệt (DataMgrCenter)</b>: cần xử lý.</li>
    <li>Miêu tả có <b>2 bill</b> hoặc <b>lỗi hệ thống, thao tác nhầm</b>: cần xử lý.</li>
    <li>Ký nhận <b>quá 48 giờ sau lúc KN</b>, thường là khiếu nại hư hỏng hoặc sai sản phẩm đòi CCTV: cần xử lý.</li>
-   <li>Loại hình <b>Hư hỏng/Bể vỡ</b>: ngoài phạm vi, không cần xử lý.</li>
+   <li>Loại hình <b>Hư hỏng/Bể vỡ</b>: vào luồng khiếu nại hư hỏng, không cần xử lý.</li>
    <li>Loại hình <b>Khiếu nại sai sản phẩm</b>: ký nhận trong 48 giờ thì đóng case, còn lại cần xử lý (kiểm tra CCTV), kể cả khi đã có quét mới.</li>
-   <li>Loại hình khác không phải loading trung chuyển, như cập nhật địa chỉ: ngoài phạm vi.</li>
+   <li>Loại hình khác không phải loading trung chuyển, như cập nhật địa chỉ: cũng xếp chung luồng khiếu nại hư hỏng, lý do ghi rõ là không thuộc nhóm HUB xử lý.</li>
    <li>Không có mã trong file hành trình: không có hành trình.</li>
    <li>Đã <b>ký nhận</b>: đóng case.</li>
    <li>Có quét mới <b>sau giờ KN</b>: đóng case.</li>
    <li>Bưu cục khiếu nại là <b>DS, FS, SFS</b> và báo đã xuất về HUB: chưa có link CCTV thì yêu cầu CCTV, có link thì cần xử lý.</li>
-   <li>Bưu cục khác (<b>DC, SDC, CT HUB</b> 1 ngày, <b>BN HUB</b> 2 ngày): quét cuối chưa đủ ngày trung chuyển tính đến ngày KN thì chờ, đủ rồi mà chưa có quét mới thì cần xử lý để chứng minh xuất hàng.</li>
-   <li>Khiếu nại chưa đủ số giờ chờ: chờ thêm.</li>
+   <li>Bưu cục khác (<b>DC, SDC, CT HUB</b> 1 ngày, <b>BN HUB</b> 2 ngày): quét cuối chưa đủ ngày trung chuyển tính đến ngày KN thì vào luồng Loading, đủ rồi mà chưa có quét mới thì cần xử lý để chứng minh xuất hàng.</li>
+   <li>Khiếu nại chưa đủ số giờ chờ: luồng Loading.</li>
   </ol>
  </div>
  <div class="pfoot"><button class="btn" id="reset">Khôi phục mặc định</button><span>Thay đổi được lưu lại trên máy này.</span></div>
@@ -527,7 +527,7 @@ const DEF={hrs:24,signH:48,hub:'HCM HUB',
  fsScan:'phat hang, dong kien',sign:'ky nhan, phat thanh cong, giao thanh cong',special:'bien nhan dac biet, datamgrcenter'};
 const FIELDS=Object.keys(DEF);
 const ORDER=['handle','cctv','wait','miss','out','close'];
-const CAT={handle:'Cần xử lý',cctv:'Yêu cầu CCTV',wait:'Chờ thêm',miss:'Không có hành trình',out:'Ngoài phạm vi',close:'Đóng case'};
+const CAT={handle:'Cần xử lý',cctv:'Yêu cầu CCTV',wait:'Loading',miss:'Không có hành trình',out:'Khiếu nại hư hỏng',close:'Đóng case'};
 const SHORT={miss:'Không có HT'};
 const HEX={handle:'#ef5d1c',cctv:'#5877ff',wait:'#d49a16',miss:'#22a892',out:'#a1a9d2',close:'#4e5ea2'};
 // [file, id, label, required, patterns, kind]
@@ -693,8 +693,8 @@ function render(opts={}){
  document.dispatchEvent(new CustomEvent('lkn:counts',{detail:{n,tot}}));
  if(tot){
   $('title').textContent=n.handle?`${n.handle} trong ${tot} khiếu nại cần HUB xử lý`:`Không có khiếu nại nào cần HUB xử lý`;
-  const bits=[];if(n.cctv)bits.push(`${n.cctv} case cần yêu cầu CCTV`);if(n.wait)bits.push(`${n.wait} case chờ thêm`);if(n.miss)bits.push(`${n.miss} case không tìm thấy hành trình`);
-  $('sub').textContent=(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'')+`${n.close} case đóng được ngay vì đã ký nhận hoặc đã có hành trình mới, ${n.out} case ngoài phạm vi HUB.`;
+  const bits=[];if(n.cctv)bits.push(`${n.cctv} case cần yêu cầu CCTV`);if(n.wait)bits.push(`${n.wait} case loading chưa đủ thời gian`);if(n.miss)bits.push(`${n.miss} case không tìm thấy hành trình`);
+  $('sub').textContent=(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'')+`${n.close} case đóng được ngay vì đã ký nhận hoặc đã có hành trình mới, ${n.out} case khiếu nại hư hỏng không cần xử lý.`;
  }
  drawFlow(n,tot,opts.intro);
  updateTabs(n,tot);
