@@ -175,7 +175,7 @@ tbody.enter tr{animation:rowin .42s var(--ease) both;animation-delay:calc(var(--
 .kind{display:block;font-size:13px;color:var(--mute);margin-bottom:3px}
 .flag{display:inline-block;font:600 12px/1.6 var(--sans);padding:0 6px;border-radius:4px;border:1px solid var(--ink);margin:0 6px 3px 0}
 .desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-td.m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.m,td.w,th.wh{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .tl svg{width:88px;height:18px;flex:none}
 .tl b{font:600 14.5px/1 var(--cond)}
@@ -267,7 +267,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
  td{display:block;padding:0;border:0;width:auto!important}
  td.r,td.b,td.d,td.t{grid-column:1/-1}
- td.c{grid-column:1;grid-row:1}td.m{grid-column:2;grid-row:1}
+ tbody tr{grid-template-columns:minmax(0,1fr) auto auto}
+ td.c{grid-column:1;grid-row:1}td.w{grid-column:2;grid-row:1}td.m{grid-column:3;grid-row:1}
  td.r{grid-row:2}
  .two,.three,.map{grid-template-columns:1fr}
  .ghost span{display:none}
@@ -402,8 +403,8 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
    </div>
    <div class="tblwrap">
     <table>
-     <colgroup><col style="width:20%"><col style="width:14%"><col style="width:13%"><col style="width:27%"><col style="width:17%"><col style="width:9%"></colgroup>
-     <thead><tr><th>Kết quả</th><th>Mã vận đơn</th><th>Bưu cục khiếu nại</th><th>Nội dung khiếu nại</th><th>Hành trình so với lúc KN</th><th>COD</th></tr></thead>
+     <colgroup><col style="width:19%"><col style="width:13.5%"><col style="width:12.5%"><col style="width:25%"><col style="width:16%"><col style="width:7%"><col style="width:7%"></colgroup>
+     <thead><tr><th>Kết quả</th><th>Mã vận đơn</th><th>Bưu cục khiếu nại</th><th>Nội dung khiếu nại</th><th>Hành trình so với lúc KN</th><th class="wh">Cân nặng</th><th>COD</th></tr></thead>
      <tbody id="tb"></tbody>
     </table>
    </div>
@@ -453,11 +454,12 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
   </div>
   <div class="grp"><h3>CCTV</h3>
    <div class="two">
-    <label class="f">Bưu cục phải có CCTV khi báo đã xuất về HUB<input type="text" id="fsg"></label>
+    <label class="f">Bưu cục phải có CCTV (xuất về HUB hoặc báo chưa nhận hàng HUB xuất)<input type="text" id="fsg"></label>
     <label class="f">Dấu hiệu có CCTV trong miêu tả<input type="text" id="cctv"></label>
    </div>
    <label class="f">Từ khoá cho biết bưu cục đã xuất hàng về HUB<textarea id="shipped"></textarea></label>
    <label class="f">Loại quét cho biết bưu cục đã xuất về HUB<input type="text" id="fsScan"></label>
+   <label class="f">Loại quét tại HUB cho biết HUB đã xuất về bưu cục<input type="text" id="hubOut"></label>
   </div>
   <div class="grp"><h3>Từ khoá trong miêu tả</h3>
    <p class="pv">Không cần gõ dấu, các từ khoá cách nhau bởi dấu phẩy.</p>
@@ -486,6 +488,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
    <li>Đã <b>ký nhận</b>: đóng case.</li>
    <li>Có quét mới <b>sau giờ KN</b>: đóng case.</li>
    <li>Bưu cục khiếu nại là <b>DS, FS, SFS</b> và báo đã xuất về HUB: chưa có link CCTV thì yêu cầu CCTV, có link thì cần xử lý.</li>
+   <li>Bưu cục khiếu nại là <b>DS, FS, SFS</b> và quét cuối là <b>HCM HUB đã xuất về bưu cục</b> (phát hàng, đóng kiện, xuất kho, lên tải): chưa có link CCTV chứng minh chưa nhận được hàng thì yêu cầu CCTV ngay theo SOP-M001, có link thì xét tiếp thời gian trung chuyển.</li>
    <li>Bưu cục khác (<b>DC, SDC, CT HUB</b> 1 ngày, <b>BN HUB</b> 2 ngày): quét cuối chưa đủ ngày trung chuyển tính đến ngày KN thì vào luồng Loading, đủ rồi mà chưa có quét mới thì cần xử lý để chứng minh xuất hàng.</li>
    <li>Khiếu nại chưa đủ số giờ chờ: luồng Loading.</li>
   </ol>
@@ -501,6 +504,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const deacc=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const kg=w=>{const t=String(w??'').trim();if(!t)return '';const v=parseFloat(t.replace(',','.'));return isFinite(v)?v.toLocaleString('vi-VN',{maximumFractionDigits:2})+' kg':t};
 const norm=s=>deacc(s).toLowerCase().replace(/\s+/g,' ').trim();
 const key=s=>String(s??'').replace(/\s+/g,'').toUpperCase();
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -524,7 +528,7 @@ const DEF={hrs:24,signH:48,hub:'HCM HUB',
  bill2:'2 bill, hai bill, trung bill, bill trung, double bill, 2 ma van don, 2 van don, 2 tem, trung ma van don',
  err:'loi he thong, he thong loi, thao tac nham, thao tac sai, quet nham, quet sai, nhap nham, nhap sai, nham ma, sai ma, dan nham, dan sai, chon nham, nham tuyen, sai tuyen',
  shipped:'da xuat, xuat len, da xuat ve, xuat sc, da gui hang, gui hub, gui len hub, da ban giao, chua nhap kho, chua duoc nhap kho, chua thay nhap kho, hub nhap kho, nhap kho giup, nhap kho tiep tuc',
- fsScan:'phat hang, dong kien',sign:'ky nhan, phat thanh cong, giao thanh cong',special:'bien nhan dac biet, datamgrcenter'};
+ fsScan:'phat hang, dong kien',hubOut:'phat hang, dong kien, xuat kho, len tai',sign:'ky nhan, phat thanh cong, giao thanh cong',special:'bien nhan dac biet, datamgrcenter'};
 const FIELDS=Object.keys(DEF);
 const ORDER=['handle','cctv','wait','out','close'];
 const CAT={handle:'Cần xử lý',cctv:'Yêu cầu CCTV',wait:'Loading',out:'Khiếu nại hư hỏng',close:'Đóng case'};
@@ -625,7 +629,7 @@ function run(opts={}){
  save();$('hubName').textContent=$('hub').value.trim()||'HUB';
  if(!crm||!ht||!mapped){render(opts);return}
  const S={hrs:+$('hrs').value||0,signH:+$('signH').value||0,my:$('hub').value.trim(),P:prefixes(),
-  LD:kws($('load').value),SK:kws($('skip').value),CK:kws($('check').value),LT:kws($('ltype').value),B2:kws($('bill2').value),ER:kws($('err').value),SH:kws($('shipped').value),FSC:kws($('fsScan').value),
+  LD:kws($('load').value),SK:kws($('skip').value),CK:kws($('check').value),LT:kws($('ltype').value),B2:kws($('bill2').value),ER:kws($('err').value),SH:kws($('shipped').value),FSC:kws($('fsScan').value),HO:kws($('hubOut').value),
   SG:kws($('sign').value),SP:kws($('special').value),CC:kws($('cctv').value)};
  const m={};for(const d of MAP)m[d[1]]=$('m_'+d[1]).value;
  const last=new Map();
@@ -679,6 +683,10 @@ function classify(desc,lh,kt,approx,h,bc,S,now){
   if(!ev)return R('cctv',grp,`${who} báo đã xuất về HUB nhưng chưa gửi link CCTV`,`Đề nghị ${who} cung cấp đầy đủ CCTV xuất kho (link drive) theo SOP-M001 để ${S.my} có cơ sở xác minh. Quét cuối: ${scan}.`);
   if(waiting)return R('wait',grp,`Đã có CCTV, chờ đủ ${S.hrs} giờ sau KN${left}`);
   return R('handle',grp,`${who} đã gửi CCTV xuất về HUB, HUB chưa quét nhập. Cần kiểm tra`)}
+ const atHub=S.my&&h.b&&norm(h.b).includes(norm(S.my)),hubOut=atHub&&has(S.HO,norm(h.s));
+ if(bc&&bc.kind==='fs'&&hubOut){
+  const ev=/https?:\/\/|drive\.google|bit\.ly/i.test(desc)||!!has(S.CC,norm(desc));
+  if(!ev)return R('cctv',grp,`${S.my} đã xuất về ${bc.name}, bưu cục chưa gửi CCTV chứng minh chưa nhận hàng`,`Theo SOP-M001, đề nghị ${bc.name} cung cấp CCTV (link drive) chứng minh chưa nhận được hàng trước khi yêu cầu ${S.my} cung cấp CCTV. Quét cuối: ${scan}.`)}
  const days=bc?bc.days:1;
  if(h.t&&dayDiff(kt,h.t)<days)return R('wait',grp,`Chưa đủ ${days} ngày trung chuyển${bc?' cho '+bc.name:''}: quét cuối ${fmtD(h.t)}, KN ${fmtD(kt)}`,
   `Quét cuối: ${scan}. Chưa đủ thời gian trung chuyển ${days} ngày, đề nghị ${who} kiểm tra lại từ ngày ${fmtD(new Date(sod(h.t).getTime()+days*864e5))}.`);
@@ -868,15 +876,16 @@ function timeline(x){
  return `<span class="tl">${g}<b>${rel}</b></span><span class="sub">Quét ${fmt(h.t)}, ${esc(scanLine(h))}</span><span class="sub">Khiếu nại lúc ${kn(x)}</span>`}
 function renderTable(anim){
  const tb=$('tb'),tot=rows.length;list=shown();const lim=list.slice(0,600);
- if(!tot){tb.innerHTML=`<tr class="empty"><td colspan="6"><b>Chưa có khiếu nại nào</b>Thả file CRM và file hành trình vào hai ô trên dải xanh. Case cần xử lý sẽ hiện ở đây trước tiên.</td></tr>`;$('cap').hidden=true;toggleTools(false);return}
+ if(!tot){tb.innerHTML=`<tr class="empty"><td colspan="7"><b>Chưa có khiếu nại nào</b>Thả file CRM và file hành trình vào hai ô trên dải xanh. Case cần xử lý sẽ hiện ở đây trước tiên.</td></tr>`;$('cap').hidden=true;toggleTools(false);return}
  toggleTools(true);
- tb.innerHTML=!lim.length?`<tr class="empty"><td colspan="6"><b>Luồng này đang trống</b>${$('q').value?'Không có case nào khớp với từ khoá tìm kiếm.':'Không có khiếu nại nào rơi vào luồng này.'}</td></tr>`:
+ tb.innerHTML=!lim.length?`<tr class="empty"><td colspan="7"><b>Luồng này đang trống</b>${$('q').value?'Không có case nào khớp với từ khoá tìm kiếm.':'Không có khiếu nại nào rơi vào luồng này.'}</td></tr>`:
  lim.map((x,i)=>`<tr tabindex="0" data-i="${i}" style="--i:${Math.min(i,22)}" aria-label="Mở phiếu case ${esc(x.k)}">
 <td class="r"><span class="st"><i class="dot" style="--c:${HEX[x.cat]}"></i>${CAT[x.cat]}</span><span class="why">${esc(x.why)}</span></td>
 <td class="c"><span class="code">${esc(x.k)}</span>${x.id?`<span class="sub">${esc(x.id)}</span>`:''}</td>
 <td class="b">${esc(x.bc?.name||'Không rõ')}${x.bc?`<span class="sub">${x.bc.kind==='fs'?'Nhóm DS, FS, SFS':`Trung chuyển ${x.bc.days} ngày`}</span>`:''}</td>
 <td class="d">${x.lh?`<span class="kind">${esc(x.lh)}</span>`:''}${x.grp&&!x.grp.startsWith('Loading')&&x.grp!==x.lh?`<span class="flag">${esc(x.grp)}</span>`:''}<span class="desc">${esc(x.desc)}</span></td>
 <td class="t">${timeline(x)}</td>
+<td class="w">${kg(x.h?.w)?`<span class="code">${esc(kg(x.h.w))}</span>`:'<span class="sub">Không rõ</span>'}</td>
 <td class="m">${x.h&&money(x.h.cod)?`<span class="code">${esc(money(x.h.cod))}</span>`:'<span class="sub">Không có</span>'}</td></tr>`).join('');
  if(anim&&!still()){tb.classList.remove('enter');void tb.offsetWidth;tb.classList.add('enter')}
  $('cap').hidden=false;
@@ -928,7 +937,7 @@ function fillSlip(){
 ${x.reply?`<div class="lb reply"><label class="lk" for="replyBox">Gợi ý trả lời, sửa được trước khi chép</label><textarea id="replyBox">${esc(x.reply)}</textarea><button class="btn primary" id="copyReply"><svg class="ic" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>Chép câu trả lời</button></div>`:''}
 <div class="lb"><span class="lk">Nội dung khiếu nại${x.lh?', loại hình '+esc(x.lh):''}</span><p class="ltext">${linkify(x.desc)}</p></div>
 <div class="lb"><span class="lk">Quét mới nhất</span>${h?`<p><b>${esc(h.s||'Quét')}</b> tại ${esc(h.b||'?')}</p><p>${h.t?fmtLong(h.t):'Không rõ thời gian'}${h.k?`. Ký trạng thái: ${esc(h.k)}`:''}</p>`:'<p>Không có trong file hành trình</p>'}</div>
-<div class="lgrid"><div><span class="lk">COD</span><b>${h&&money(h.cod)?esc(money(h.cod)):'Không có'}</b></div><div><span class="lk">Cân nặng</span><b>${h&&h.w?esc(h.w)+' kg':'Không rõ'}</b></div></div>
+<div class="lgrid"><div><span class="lk">COD</span><b>${h&&money(h.cod)?esc(money(h.cod)):'Không có'}</b></div><div><span class="lk">Cân nặng</span><b>${h&&kg(h.w)?esc(kg(h.w)):'Không rõ'}</b></div></div>
 ${h&&h.info?`<div class="lb"><span class="lk">Thông tin hàng hóa</span><p class="ltext">${esc(h.info)}</p></div>`:''}`;
  if(!still()){paper.classList.remove('print');void paper.offsetWidth;paper.classList.add('print')}
  const cr=$('copyReply');if(cr)cr.addEventListener('click',()=>copy($('replyBox').value,'Đã chép câu trả lời'));
