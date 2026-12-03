@@ -499,7 +499,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
    <li>Ký nhận <b>quá 48 giờ sau lúc KN</b>, thường là khiếu nại hư hỏng hoặc sai sản phẩm đòi CCTV: cần xử lý.</li>
    <li>Loại hình <b>Hư hỏng/Bể vỡ</b>: vào luồng khiếu nại hư hỏng, không cần xử lý.</li>
    <li>Loại hình <b>Khiếu nại sai sản phẩm</b>: ký nhận trong 48 giờ thì đóng case, còn lại cần xử lý (kiểm tra CCTV), kể cả khi đã có quét mới.</li>
-   <li>Loại hình khác không phải loading trung chuyển, như cập nhật địa chỉ: cũng xếp chung luồng khiếu nại hư hỏng, lý do ghi rõ là không thuộc nhóm HUB xử lý.</li>
+   <li>Loại hình khác (yêu cầu trả hàng gấp, giao hàng chậm, cập nhật địa chỉ...), xét theo vị trí hàng: hàng <b>đang nằm tại HCM HUB</b> (quét cuối là hàng đến, nhập kho... tại HUB, hoặc có log chặn) thì cần xử lý; quét cuối là HUB đã xuất hàng hoặc miêu tả có từ khoá loading thì xét tiếp như loading; miêu tả có link CCTV, hình ảnh thì cần xử lý để kiểm tra; còn lại đóng case vì hàng không nằm tại HUB.</li>
    <li>Mã không có trong file hành trình (gõ sai mã, ghi số điện thoại hay mã khác): khiếu nại không ghi nhận lên mã đơn nên đóng case, lý do ghi rõ mã không có hành trình.</li>
    <li>Đã <b>ký nhận</b>: đóng case.</li>
    <li>Có <b>log chặn tại HCM HUB</b> trong file bắn chặn, sau lần quét cuối trong file hành trình (tức sau khi bưu cục bắn xuất, chưa có hành trình mới): cần xử lý ngay, không cần CCTV vì log chặn đã cho thấy hàng về tới HUB.</li>
@@ -685,7 +685,7 @@ function classify(desc,lh,kt,approx,h,bc,S,now,X){
  const R=(cat,grp,why,reply='')=>({cat,grp,why,reply});
  const txt=norm(lh+' | '+desc),sg=h?norm(h.k+' '+h.s):'';
  const isLoad=lh?has(S.LT,norm(lh)):has(S.LD,norm(desc));
- const grp=has(S.B2,txt)?'2 bill':has(S.ER,txt)?'Lỗi hệ thống, thao tác nhầm':isLoad?'Loading trung chuyển':'';
+ let grp=has(S.B2,txt)?'2 bill':has(S.ER,txt)?'Lỗi hệ thống, thao tác nhầm':isLoad?'Loading trung chuyển':'';
  const scan=h?`${h.s||'Quét'} tại ${h.b||'?'} lúc ${fmtFull(h.t)}`:'';
  if(!h&&!desc&&!lh)return R('close','','Dòng trống, bỏ qua');
  if(h&&has(S.SP,sg))return R('handle',grp,`${h.k||'Biên nhận đặc biệt'} tại ${h.b||'DataMgrCenter'} lúc ${fmt(h.t)}, luôn xử lý`);
@@ -700,7 +700,19 @@ function classify(desc,lh,kt,approx,h,bc,S,now,X){
   if(!h)return R('close',lh,'Mã không có trong file hành trình, KN không ghi nhận lên mã đơn');
   if(signed)return R('close',lh,`Đã ký nhận trong ${S.signH} giờ sau KN, lúc ${fmt(h.t)}`,`Đơn đã ký nhận tại ${h.b||'?'} lúc ${fmtFull(h.t)}. ${S.my} kết thúc case.`);
   return R('handle',lh,'Khiếu nại sai sản phẩm, cần kiểm tra CCTV và giải trình')}
- if(!grp)return R('out','',`Không thuộc nhóm HUB xử lý${lh?' ('+lh+')':''}`);
+ if(!grp){
+  /* other complaint types (urgent return, urgent delivery, address update...): decide by where the parcel is */
+  const oth=lh||'Loại hình khác',myN=norm(S.my);
+  if(!h)return R('close',oth,'Mã không có trong file hành trình, KN không ghi nhận lên mã đơn');
+  if(signed)return R('close',oth,`Đã ký nhận tại ${h.b||'?'} lúc ${fmt(h.t)}`,`Đơn đã ký nhận tại ${h.b||'?'} lúc ${fmtFull(h.t)}. ${S.my} kết thúc case.`);
+  const hubScan=!!(myN&&h.b&&norm(h.b).includes(myN)),hubOutScan=hubScan&&has(S.HO,norm(h.s)),xo=!!(X&&(!h.t||X.t-h.t>6e4));
+  if((hubScan&&!hubOutScan)||xo){const t=xo?X.t:h.t;
+   return R('handle',oth,`Hàng đang nằm tại ${S.my} từ ${fmt(t)} (${xo?'log chặn':lc1(h.s||'quét')}), chưa có hành trình mới. ${oth}: HUB cần xử lý`,
+    `${S.my} ghi nhận đơn đang nằm tại HUB từ ${fmtFull(t)} và sẽ xử lý theo nội dung bưu cục yêu cầu (${lc1(oth)}).`)}
+  if(hubOutScan||has(S.LD,norm(desc)))grp=`${oth}, xét như loading`;
+  else if(/https?:\/\/|drive\.google|bit\.ly/i.test(desc))return R('handle',oth,`${oth}: bưu cục gửi kèm link CCTV hoặc hình ảnh, cần kiểm tra`);
+  else return R('close',oth,`${oth} không thuộc nhóm HUB xử lý, hàng không nằm tại HUB. Quét cuối: ${scan}`,
+   `Đơn hiện không nằm tại ${S.my} (quét cuối: ${scan}). Nội dung ${lc1(oth)} không thuộc phạm vi ${S.my} xử lý, đề nghị bưu cục liên hệ đơn vị đang giữ hàng.`)}
  const xc=X&&(!h||!h.t||X.t-h.t>6e4)?X:null;
  if(!h&&!xc)return R('close',grp,'Mã không có trong file hành trình, KN không ghi nhận lên mã đơn');
  if(signed){
@@ -739,7 +751,7 @@ function render(opts={}){
  if(tot){
   $('title').textContent=n.handle?`${n.handle} trong ${tot} khiếu nại cần HUB xử lý`:`Không có khiếu nại nào cần HUB xử lý`;
   const bits=[];const nx=rows.filter(x=>x.cat==='handle'&&/^Có log chặn/.test(x.why)).length;if(nx)bits.push(`${nx} case cần xử lý có log chặn tại HUB`);if(n.cctv)bits.push(`${n.cctv} case cần yêu cầu CCTV`);if(n.wait)bits.push(`${n.wait} case loading chưa đủ thời gian`);if(n.wbn)bits.push(`${n.wbn} case loading BN HUB chưa đủ thời gian`);
-  $('sub').textContent=(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'')+`${n.close} case đóng được ngay vì đã ký nhận hoặc đã có hành trình mới, ${n.out} case khiếu nại hư hỏng không cần xử lý.`;
+  $('sub').textContent=(bits.length?bits.join(', ').replace(/^./,c=>c.toUpperCase())+'. ':'')+`${n.close} case đóng được ngay vì đã ký nhận, đã có hành trình mới hoặc hàng không nằm tại HUB, ${n.out} case khiếu nại hư hỏng không cần xử lý.`;
  }
  drawFlow(n,tot,opts.intro);
  updateTabs(n,tot);
