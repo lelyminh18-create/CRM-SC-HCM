@@ -1187,8 +1187,8 @@ else{
 function build(){
  const T=THREE;
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
- R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
- R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.72;
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+ R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.72;
  const lin=h=>new T.Color(h).convertSRGBToLinear();
  const S=new T.Scene();const BG=lin(0xe3ecf2);
  {const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
@@ -1200,7 +1200,7 @@ function build(){
  const SUN=new T.Vector3(.82,.44,-.36).normalize();const sun=new T.DirectionalLight(lin(0xffe2bf),2.1);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:1,far:800});
- sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.3;sun.shadow.mapSize.set(3072,3072);S.add(sun,sun.target);
+ sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.3;sun.shadow.mapSize.set(2048,2048);S.add(sun,sun.target);
 
  /* palette: the page's express red and white, charcoal trim, with soft southern greens */
  const BRAND='BEST EXPRESS';
@@ -1584,7 +1584,7 @@ function build(){
    if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*7);
    v.f.set(v.i,mt.compose(tp,qt.setFromAxisAngle(Y,v.yaw),ONE))}
   trucks.commit();vans.commit();
-  const tS=(now-born)/1000;if(window.__night)window.__night(dt);{const wu=window.__waterU&&window.__waterU();if(wu)wu.time.value=tS*.5}
+  const tS=(now-born)/1000;if(window.__night)window.__night(dt);if(window.__perf)window.__perf(dt);{const wu=window.__waterU&&window.__waterU();if(wu)wu.time.value=tS*.5}
   // sea ripples drift
   if(!still){wtx.offset.x=(tS*.006)%1;wtx.offset.y=(tS*.011)%1;for(const f of foam)f.material.opacity=.55+.2*Math.sin(tS*1.1)}
   // ship A: sails in, berths, waits, is towed back out; ship B cruises far out
@@ -1620,7 +1620,7 @@ function build(){
   if(on&&!document.hidden)raf=requestAnimationFrame(frame);
  }
  /* ---------- realism: physical sky lights the scene, PBR materials, reflective sea, haze to the horizon ---------- */
- let waterU=null,SKY=null,SHM=null;
+ let waterU=null,SKY=null,SHM=null,WATER=null;
  {const rev=new Map();for(const [h,m] of mats)rev.set(m,h);const conv=new Map();
   const RM={[P.glass]:[.1,.6],[P.glassD]:[.08,.7],[P.red]:[.45,0],[P.hullR]:[.5,0],[P.road]:[.96,0],[P.runway]:[.95,0],[P.steel]:[.38,.65],[P.rail]:[.35,.7],[P.grey]:[.5,.4],
    [P.white]:[.55,0],[P.wall]:[.72,0],[P.wall2]:[.75,0],[P.roof]:[.6,.1],[P.dark]:[.6,.1],[P.belt]:[.7,.1],[P.water]:[.08,.1],[P.hull]:[.5,.2],[P.quay]:[.9,0],[P.yard]:[.92,0],[P.sand]:[.98,0]};
@@ -1638,8 +1638,8 @@ function build(){
  S.fog=new T.FogExp2(lin(0xcfdce6),.00048);
  if(T.Water){
   const nt=new T.TextureLoader().load(WATER_NORMALS);nt.wrapS=nt.wrapT=T.RepeatWrapping;
-  const water=new T.Water(new T.PlaneGeometry(2464,1640),{textureWidth:512,textureHeight:512,waterNormals:nt,sunDirection:SUN.clone(),sunColor:0xfff4e2,waterColor:0x15607a,distortionScale:3.2,fog:true});
-  water.rotation.x=-Math.PI/2;water.position.set(1168,.07,QZ+820);water.receiveShadow=true;S.add(water);sea.visible=false;waterU=water.material.uniforms;waterU.size.value=1.15;
+  const water=new T.Water(new T.PlaneGeometry(2464,1640),{textureWidth:320,textureHeight:320,waterNormals:nt,sunDirection:SUN.clone(),sunColor:0xfff4e2,waterColor:0x15607a,distortionScale:3.2,fog:true});
+  water.rotation.x=-Math.PI/2;water.position.set(1168,.07,QZ+820);water.receiveShadow=true;S.add(water);sea.visible=false;WATER=water;waterU=water.material.uniforms;waterU.size.value=1.15;
   /* shallow turquoise water along the shore, fading out to sea */
   const sc=document.createElement('canvas');sc.width=4;sc.height=256;{const g2=sc.getContext('2d'),gr=g2.createLinearGradient(0,0,0,256);
    gr.addColorStop(0,'rgba(120,214,205,.78)');gr.addColorStop(.18,'rgba(70,184,190,.55)');gr.addColorStop(.55,'rgba(30,130,160,.2)');gr.addColorStop(1,'rgba(20,100,140,0)');g2.fillStyle=gr;g2.fillRect(0,0,4,256)}
@@ -1652,6 +1652,17 @@ function build(){
   const ft=new T.CanvasTexture(fc);ft.wrapS=T.RepeatWrapping;ft.repeat.set(10,1);
   for(const f of foam){f.material=new T.MeshBasicMaterial({map:ft,transparent:true,opacity:.7,depthWrite:false,fog:true});f.scale.y=2.4;f.position.y=.11}}
  window.__waterU=()=>waterU;
+ /* ---------- adaptive quality: measure frame time, step down resolution and update rates on slow machines ---------- */
+ {const dpr=window.devicePixelRatio||1;
+  const TIERS=[{pr:Math.min(dpr,1.25),w:2,sh:2},{pr:1,w:3,sh:3},{pr:.85,w:5,sh:4},{pr:.7,w:10,sh:6}];
+  let tier=0,n=0,acc=0,cnt=0,settle=0;
+  if(WATER){const ob=WATER.onBeforeRender;WATER.onBeforeRender=function(...a){if(n%TIERS[tier].w===0)ob.apply(this,a)}}
+  const apply=()=>{R.setPixelRatio(TIERS[tier].pr);R.setSize(stage.clientWidth,stage.clientHeight,false);settle=1.5};
+  window.__perf=dt=>{n++;if(n%TIERS[tier].sh===0)R.shadowMap.needsUpdate=true;
+   if(settle>0){settle-=dt;return}acc+=dt;cnt++;
+   if(acc>2.5){const avg=acc/cnt;acc=0;cnt=0;
+    if(avg>1/38&&tier<TIERS.length-1){tier++;apply()}else if(avg<1/57&&tier>0){tier--;apply()}}};
+  window.__forceShadow=()=>{R.shadowMap.needsUpdate=true}}
  /* ---------- night mode: moonlight, lit windows, lamps with light pools on the ground, point lights at the busy spots ---------- */
  {const STD=new Set();S.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial)STD.add(o.material)});
   const lampM=mats.get(P.lamp),glassM=mats.get(P.glass),glassDM=mats.get(P.glassD);
@@ -1661,7 +1672,7 @@ function build(){
   const pg=new T.PlaneGeometry(1,1);pg.rotateX(-Math.PI/2);
   const pools=new T.InstancedMesh(pg,poolM,LAMPS.length);pools.renderOrder=2;
   LAMPS.forEach(([x,z,r],i)=>pools.setMatrixAt(i,m4.compose(ve.set(x,.16,z),qu.identity(),sc.set(r*2,1,r*2))));pools.visible=false;S.add(pools);
-  const PL=[[0,9,14],[SX+6,8,8],[300,22,50],[160,11,-64],[OX,9,-12],[-150,9,30]].map(([x,y,z])=>{const l=new T.PointLight(lin(0xffc887),0,90,2);l.position.set(x,y,z);S.add(l);return l});
+  const PL=[];
   const day={exp:R.toneMappingExposure,sun:sun.intensity,sunC:sun.color.clone(),hemi:HEMI.intensity,hs:HEMI.color.clone(),hg:HEMI.groundColor.clone(),fog:S.fog.color.clone(),bg:S.background,
    wc:waterU?waterU.waterColor.value.clone():null,wsc:waterU?waterU.sunColor.value.clone():null};
   const N={exp:.95,sun:.32,sunC:lin(0x9db6ff),hemi:.5,hs:lin(0x2a3d63),hg:lin(0x0c1018),fog:lin(0x0c1628),wc:new T.Color(0x02101c),wsc:new T.Color(0x9fb8ff)};
@@ -1687,7 +1698,7 @@ function build(){
    if(glassM){glassM.emissive.set(0xffc978);glassM.emissiveIntensity=e*.85}
    if(glassDM){glassDM.emissive.set(0xffc07a);glassDM.emissiveIntensity=e*.38}
    if(SHM)SHM.color.setRGB(L(1,.16,e),L(1,.26,e),L(1,.34,e));for(const f of foam)if(f.material.color)f.material.color.setScalar(L(1,.35,e));
-   poolM.opacity=e*.85;pools.visible=e>.01;for(const l of PL)l.intensity=e*1.6;
+   poolM.opacity=e*.95;pools.visible=e>.01;for(const l of PL)l.intensity=e*1.6;
    }}
  kick();
 }
