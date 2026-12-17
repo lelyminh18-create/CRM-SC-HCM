@@ -1208,7 +1208,7 @@ function build(){
   red:0xd6141e,char:0x2e3038,door:0xcdd0d6,cap:0xe4e6ea,glass:0x9fbbe3,glassD:0x3c4a66,roof:0xe2e4e8,dark:0x26282e,belt:0x3a3d45,rail:0xb3b6be,
   kraft:0xc99a66,kraft2:0xb88955,leaf:0x62b07f,leaf2:0x47966a,trunk:0x8f6e52,palm:0x4f9e6c,water:0x5aa6de,
   rice1:0xbfe0a6,rice2:0xa8d38f,rice3:0xd0e9bb,grey:0xa4a8b1,steel:0x5e626c,white:0xffffff,
-  sand:0xeadcb8,quay:0xc3c7ce,yard:0xd0d3d8,hull:0x1f2f4f,hullR:0xb3262c,runway:0x8e939c,lightY:0xffd25a,lamp:0xfff0c8,navy:0x2a3550};
+  sand:0xeadcb8,quay:0xc3c7ce,yard:0xd0d3d8,hull:0x1f2f4f,hullR:0xb3262c,runway:0x8e939c,lightY:0xffd25a,lamp:0xfff0c8,pink:0xf4a7c3,pink2:0xe98bb0,lilac:0xb69ae4,lilac2:0x9c82d6,gold:0xf3c64a,blossomW:0xf7eef2,grassA:0x6fae5c,grassB:0x8cc46e,path:0xd9cdb2,navy:0x2a3550};
  const LANE=[0xd6141e,0x2f6fe4,0xe09b12,0x0f9a87,0x8a7fd8,0x5b6b82];
  const mats=new Map();
  const M=hex=>{if(!mats.has(hex))mats.set(hex,new T.MeshLambertMaterial({color:lin(hex)}));return mats.get(hex)};
@@ -1584,7 +1584,7 @@ function build(){
    if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*7);
    v.f.set(v.i,mt.compose(tp,qt.setFromAxisAngle(Y,v.yaw),ONE))}
   trucks.commit();vans.commit();
-  const tS=(now-born)/1000;if(window.__night)window.__night(dt);if(window.__perf)window.__perf(dt);{const wu=window.__waterU&&window.__waterU();if(wu)wu.time.value=tS*.5}
+  const tS=(now-born)/1000;if(window.__night)window.__night(dt);if(window.__perf)window.__perf(dt);if(window.__fireflies)window.__fireflies(tS,window.__nightE?window.__nightE():0);{const wu=window.__waterU&&window.__waterU();if(wu)wu.time.value=tS*.5}
   // sea ripples drift
   if(!still){wtx.offset.x=(tS*.006)%1;wtx.offset.y=(tS*.011)%1;for(const f of foam)f.material.opacity=.55+.2*Math.sin(tS*1.1)}
   // ship A: sails in, berths, waits, is towed back out; ship B cruises far out
@@ -1619,8 +1619,47 @@ function build(){
   if(!home.classList.contains('ready'))home.classList.add('ready');
   if(on&&!document.hidden)raf=requestAnimationFrame(frame);
  }
+ /* ---------- a softer world: blossom trees, flower meadows, winding paths, fireflies at night ---------- */
+ const MEAD=[[175,235,-50,-10],[240,300,-95,-25],[225,275,-9,21],[-40,20,-90,-50],[50,190,-175,-145],[36,76,-54,-40],[300,360,-20,20]];
+ const inMead=()=>{const m=MEAD[Math.floor(rnd()*MEAD.length)];return[m[0]+rnd()*(m[1]-m[0]),m[2]+rnd()*(m[3]-m[2])]};
+ const BLOOM=[[P.pink,P.pink2],[P.lilac,P.lilac2],[P.gold,0xe2ad2f],[P.blossomW,P.pink]];
+ function blossom(x,z,s=1,kind=Math.floor(rnd()*4)){const [a,b]=BLOOM[kind];
+  put(P.trunk,GT,x,1.2*s,z,0,0,.08,.42*s,2.4*s,.42*s);put(P.trunk,GT,x+.5*s,2.5*s,z,0,0,-.7,.22*s,1.4*s,.22*s);
+  const r=rnd()*6;put(a,GS,x,3.1*s,z,0,r,0,1.75*s,1.2*s,1.75*s);put(b,GS,x+Math.cos(r)*1.1*s,2.8*s,z+Math.sin(r)*1.1*s,0,0,0,1.15*s,.85*s,1.15*s);
+  put(a,GS,x-Math.cos(r+1.4)*1*s,2.9*s,z-Math.sin(r+1.4)*1*s,0,0,0,1.2*s,.9*s,1.2*s);put(b,GS,x+.2*s,3.9*s,z-.3*s,0,0,0,1*s,.8*s,1*s);
+  for(let i=0;i<4;i++){const q=rnd()*6.3,d=1.2+rnd()*1.8;put(rnd()<.5?a:b,GS,x+Math.cos(q)*d*s,.06,z+Math.sin(q)*d*s,0,0,0,.45*s,.05,.45*s)}}
+ for(let x=148;x<250;x+=13+rnd()*6)blossom(x,12.5+rnd()*1.5,.95+rnd()*.3);
+ for(let x=-56;x<-40;x+=8)blossom(x,12.5,.9+rnd()*.2,0);
+ for(let x=74;x<96;x+=10)blossom(x,12.8,1,1);
+ for(const [x,z,k] of [[34,-46,0],[76,-48,1],[30,-12,2],[82,-24,3],[SX-26,-20,0],[SX+38,-18,1],[SX+40,12,2],[126,-62,0],[194,-62,1],[160,-60,3],[-44,-36,2],[42,-60,0]])blossom(x,z,1.05+rnd()*.25,k);
+ for(let i=0;i<34;i++){const [x,z]=inMead();blossom(x,z,.85+rnd()*.45)}
+ // little paths winding through the meadows
+ for(const m of MEAD){const len=Math.hypot(m[1]-m[0],m[3]-m[2]);let px=m[0]+3,pz=(m[2]+m[3])/2;const steps=Math.floor(len/2.2);
+  for(let i=0;i<steps;i++){const t=i/steps;const x=m[0]+3+(m[1]-m[0]-6)*t,z=(m[2]+m[3])/2+Math.sin(t*6.3+m[0])*(m[3]-m[2])*.22;put(P.path,GW,x,.07,z,0,0,0,1.1,.04,1.1);px=x;pz=z}}
+ flush(S);
+ {// grass tufts and flowers: two instanced meshes, thousands of pieces for a handful of draw calls
+  const NG=2600,NF=2000;const gG=new T.ConeGeometry(.28,1,4);gG.translate(0,.5,0);
+  const grass=new T.InstancedMesh(gG,new T.MeshLambertMaterial({color:0xffffff}),NG);grass.receiveShadow=true;
+  const GC=[lin(P.grassA),lin(P.grassB),lin(0x5a9a52),lin(0x9fcf7c)];
+  for(let i=0;i<NG;i++){const [x,z]=inMead();const h=.6+rnd()*1.1;grass.setMatrixAt(i,m4.compose(ve.set(x,0,z),qu.setFromEuler(eu.set((rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5,'YXZ')),sc.set(1,h,1)));grass.setColorAt(i,GC[i%4])}
+  grass.instanceColor.needsUpdate=true;S.add(grass);
+  const fG=new T.IcosahedronGeometry(.32,0);const flw=new T.InstancedMesh(fG,new T.MeshLambertMaterial({color:0xffffff}),NF);flw.receiveShadow=true;
+  const FC=[0xffffff,0xf7d046,0xf28bb5,0xb79be4,0xff8a65,0xfff3b0].map(lin);
+  for(let i=0;i<NF;i++){const [x,z]=inMead();const k=Math.floor(rnd()*FC.length);flw.setMatrixAt(i,m4.compose(ve.set(x,.45+rnd()*.5,z),qu.identity(),sc.setScalar(.7+rnd()*.6)));flw.setColorAt(i,FC[k])}
+  flw.instanceColor.needsUpdate=true;S.add(flw)}
+ // fireflies, visible at night only
+ const FF=420,ffPos=new Float32Array(FF*3),ffBase=[];
+ for(let i=0;i<FF;i++){const [x,z]=inMead();ffBase.push([x,1+rnd()*3.5,z,rnd()*6.3]);ffPos.set([x,2,z],i*3)}
+ const ffGeo=new T.BufferGeometry();ffGeo.setAttribute('position',new T.BufferAttribute(ffPos,3));
+ const ffc=document.createElement('canvas');ffc.width=ffc.height=32;{const g=ffc.getContext('2d'),gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,200,1)');gr.addColorStop(.3,'rgba(220,255,140,.7)');gr.addColorStop(1,'rgba(180,255,100,0)');g.fillStyle=gr;g.fillRect(0,0,32,32)}
+ const ffM=new T.PointsMaterial({size:3.4,map:new T.CanvasTexture(ffc),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false});
+ const fireflies=new T.Points(ffGeo,ffM);fireflies.visible=false;S.add(fireflies);
+ window.__fireflies=(tS,e)=>{fireflies.visible=e>.05;if(!fireflies.visible)return;ffM.opacity=e*(.75+.25*Math.sin(tS*3.1));
+  for(let i=0;i<FF;i++){const b=ffBase[i];ffPos[i*3]=b[0]+Math.sin(tS*.6+b[3])*1.6;ffPos[i*3+1]=b[1]+Math.sin(tS*1.3+b[3]*2)*.6;ffPos[i*3+2]=b[2]+Math.cos(tS*.5+b[3])*1.6}
+  ffGeo.attributes.position.needsUpdate=true};
+
  /* ---------- realism: physical sky lights the scene, PBR materials, reflective sea, haze to the horizon ---------- */
- let waterU=null,SKY=null,SHM=null,WATER=null;
+ let waterU=null,SKY=null,SHM=null,WATER=null,NIGHTE=0;
  {const rev=new Map();for(const [h,m] of mats)rev.set(m,h);const conv=new Map();
   const RM={[P.glass]:[.1,.6],[P.glassD]:[.08,.7],[P.red]:[.45,0],[P.hullR]:[.5,0],[P.road]:[.96,0],[P.runway]:[.95,0],[P.steel]:[.38,.65],[P.rail]:[.35,.7],[P.grey]:[.5,.4],
    [P.white]:[.55,0],[P.wall]:[.72,0],[P.wall2]:[.75,0],[P.roof]:[.6,.1],[P.dark]:[.6,.1],[P.belt]:[.7,.1],[P.water]:[.08,.1],[P.hull]:[.5,.2],[P.quay]:[.9,0],[P.yard]:[.92,0],[P.sand]:[.98,0]};
@@ -1651,7 +1690,7 @@ function build(){
   const fc=document.createElement('canvas');fc.width=512;fc.height=32;{const g3=fc.getContext('2d');for(let i=0;i<260;i++){const x=Math.random()*512,y=4+Math.random()*16,r=2+Math.random()*7;const cg=g3.createRadialGradient(x,y,0,x,y,r);cg.addColorStop(0,'rgba(255,255,255,.9)');cg.addColorStop(1,'rgba(255,255,255,0)');g3.fillStyle=cg;g3.fillRect(x-r,y-r,r*2,r*2)}}
   const ft=new T.CanvasTexture(fc);ft.wrapS=T.RepeatWrapping;ft.repeat.set(10,1);
   for(const f of foam){f.material=new T.MeshBasicMaterial({map:ft,transparent:true,opacity:.7,depthWrite:false,fog:true});f.scale.y=2.4;f.position.y=.11}}
- window.__waterU=()=>waterU;
+ window.__waterU=()=>waterU;window.__nightE=()=>NIGHTE;
  /* ---------- adaptive quality: measure frame time, step down resolution and update rates on slow machines ---------- */
  {const dpr=window.devicePixelRatio||1;
   const TIERS=[{pr:Math.min(dpr,1.25),w:2,sh:2},{pr:1,w:3,sh:3},{pr:.85,w:5,sh:4},{pr:.7,w:10,sh:6}];
@@ -1698,7 +1737,7 @@ function build(){
    if(glassM){glassM.emissive.set(0xffc978);glassM.emissiveIntensity=e*.85}
    if(glassDM){glassDM.emissive.set(0xffc07a);glassDM.emissiveIntensity=e*.38}
    if(SHM)SHM.color.setRGB(L(1,.16,e),L(1,.26,e),L(1,.34,e));for(const f of foam)if(f.material.color)f.material.color.setScalar(L(1,.35,e));
-   poolM.opacity=e*.95;pools.visible=e>.01;for(const l of PL)l.intensity=e*1.6;
+   poolM.opacity=e*.95;NIGHTE=e;pools.visible=e>.01;for(const l of PL)l.intensity=e*1.6;
    }}
  kick();
 }
