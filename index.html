@@ -49,7 +49,7 @@ html{scroll-padding-top:62px}
 
 /* home: the HUB world, the camera follows the scroll */
 .home{position:relative;height:560vh;background:var(--paper)}
-.stage{position:sticky;top:62px;height:calc(100vh - 62px);overflow:hidden;background:var(--paper)}
+.stage{position:sticky;top:62px;height:calc(100vh - 62px);overflow:hidden;background:#edf3f7}
 @supports(height:100dvh){.stage{height:calc(100dvh - 62px)}}
 #world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
 .home.ready #world{opacity:1}
@@ -1180,21 +1180,22 @@ function build(){
  R.setPixelRatio(Math.min(window.devicePixelRatio||1,innerWidth<760?1.5:2));
  R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
  const lin=h=>new T.Color(h).convertSRGBToLinear();
- const S=new T.Scene();const BG=lin(0xf3f3f5);S.background=BG;
- const D=300;S.fog=new T.Fog(BG,D+70,D+360);
- const cam=new T.OrthographicCamera(-50,50,30,-30,-200,900);
- S.add(new T.HemisphereLight(lin(0xffffff),lin(0x969aa5),0.5));
- const sun=new T.DirectionalLight(lin(0xfff8ef),0.86);
+ const S=new T.Scene();const BG=lin(0xedf3f7);S.background=BG;
+ const D=300;S.fog=new T.Fog(BG,D+90,D+420);
+ const cam=new T.OrthographicCamera(-50,50,30,-30,-200,1000);
+ S.add(new T.HemisphereLight(lin(0xf2f8ff),lin(0xa7b29a),0.56));
+ const sun=new T.DirectionalLight(lin(0xfff3e0),0.9);
  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
- Object.assign(sun.shadow.camera,{left:-120,right:120,top:120,bottom:-120,near:1,far:700});
+ Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:1,far:800});
  sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.3;S.add(sun,sun.target);
 
  /* palette: the page's express red and white, charcoal trim, with soft southern greens */
  const BRAND='BEST EXPRESS';
- const P={ground:0xe3e5e9,pave:0xd9dbe0,floor:0xeff0f2,road:0xb9bcc4,line:0xffffff,curb:0xd5d7dc,wall:0xf8f8f9,wall2:0xeeeff1,
-  red:0xd6141e,char:0x2e3038,door:0xcdd0d6,cap:0xe4e6ea,glass:0xaebfdf,glassD:0x46536d,roof:0xe2e4e8,dark:0x26282e,belt:0x3a3d45,rail:0xb3b6be,
-  kraft:0xc99a66,kraft2:0xb88955,leaf:0x7cb99b,leaf2:0x5f9f83,trunk:0x9b7c60,palm:0x67a780,water:0xb3cff0,
-  rice1:0xd2e6c6,rice2:0xc3ddb6,rice3:0xdcebd2,grey:0xa4a8b1,steel:0x5e626c,white:0xffffff};
+ const P={ground:0xdbe6d0,pave:0xd6d9de,floor:0xeff0f2,road:0xa9adb6,line:0xffffff,curb:0xd2d5da,wall:0xf8f8f9,wall2:0xeeeff1,
+  red:0xd6141e,char:0x2e3038,door:0xcdd0d6,cap:0xe4e6ea,glass:0x9fbbe3,glassD:0x3c4a66,roof:0xe2e4e8,dark:0x26282e,belt:0x3a3d45,rail:0xb3b6be,
+  kraft:0xc99a66,kraft2:0xb88955,leaf:0x62b07f,leaf2:0x47966a,trunk:0x8f6e52,palm:0x4f9e6c,water:0x5aa6de,
+  rice1:0xbfe0a6,rice2:0xa8d38f,rice3:0xd0e9bb,grey:0xa4a8b1,steel:0x5e626c,white:0xffffff,
+  sand:0xeadcb8,quay:0xc3c7ce,yard:0xd0d3d8,hull:0x1f2f4f,hullR:0xb3262c,runway:0x8e939c,lightY:0xffd25a,navy:0x2a3550};
  const LANE=[0xd6141e,0x2c7be5,0xd4960f,0x12917c,0xa495dc,0x3d4a8f];
  const mats=new Map();
  const M=hex=>{if(!mats.has(hex))mats.set(hex,new T.MeshLambertMaterial({color:lin(hex)}));return mats.get(hex)};
@@ -1257,7 +1258,7 @@ function build(){
  function palm(x,z,h=6.5+rnd()*2){put(P.trunk,GT,x,h/2,z,0,0,0,.42,h,.42);
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2+rnd()*.6;put(P.palm,GB,x+Math.sin(a)*1.3,h-.25,z+Math.cos(a)*1.3,.42,a,0,.55,.14,3.1)}}
  for(let z=-120;z<16;z+=9+rnd()*4){palm(-79.5,z);palm(-60.5,z+4)}
- for(let z=46;z<150;z+=9+rnd()*4){palm(-79.5,z);palm(-60.5,z+3)}
+ for(let z=46;z<150;z+=9+rnd()*4){palm(-79.5,z);if(z+3<56)palm(-60.5,z+3)}
  for(let x=-400;x<-90;x+=14+rnd()*8){palm(x,17.5);if(rnd()<.6)palm(x+5,43)}
 
  /* the post offices: three stations around a small square */
@@ -1300,7 +1301,69 @@ function build(){
  // docked trucks are part of the fleet below; yard markings
  for(let x=-21;x<=21;x+=6)box(P.line,x,.1,12,.2,.02,14);
  for(const [x,z] of [[-40,-26],[-41,-12],[-40,4],[40,-30],[-34,22],[34,23],[-12,-31],[10,-31]])tree(x,z,1+rnd()*.3);
+
+ /* coast: sand, container port with quay, breakwater and lighthouse */
+ const QZ=62;
+ box(P.sand,-12,0,50.5,104,.09,23);box(P.sand,480,0,51,440,.09,22);
+ box(P.yard,150,0,50.5,220,.12,23);
+ box(P.quay,150,0,QZ-2,220,1.3,4);
+ for(let x=44;x<258;x+=8)box(P.dark,x,1.3,QZ-.3,.7,.5,.6);
+ for(let x=48;x<256;x+=16)box(P.line,x,.13,44,8,.02,.25);
+ box(0x8a8f99,330,0,150,150,1.4,5);box(0x8a8f99,400,0,138,8,1.4,30);
+ for(let i=0;i<5;i++)box(i%2?P.red:P.white,252,1.4+i*2.2,150,2.6-i*.25,2.2,2.6-i*.25);
+ put(P.lightY,GW,252,13.1,150,0,0,0,.9,1.4,.9);box(P.red,252,13.8,150,2.2,.5,2.2);
+ // gantry cranes on the quay
+ const CRX=[96,136,176];
+ for(const x of CRX){
+  for(const dx of [-4.5,4.5]){box(P.red,x+dx,0,49,1,24,1);box(P.red,x+dx,0,59,1,24,1);box(P.white,x+dx,6,54,.7,.7,10)}
+  box(P.red,x,23,54,10,1.6,1);box(P.red,x,23,49,10,1.6,1);box(P.red,x,23,59,10,1.6,1);
+  box(P.white,x-4.5,24.6,72,1,1.2,64);box(P.white,x+4.5,24.6,72,1,1.2,64);
+  box(P.char,x,25.4,45,6,3,5);box(P.glass,x,25.8,47.6,5,1.4,.1);
+  put(P.red,GB,x,30,52,.38,0,0,.6,.6,22)}
+ // airport: runway, taxiway, apron, cargo terminal, control tower
+ const RZ=-118;
+ box(P.runway,120,0,RZ,360,.12,14);
+ for(let x=-46;x<290;x+=14)box(P.line,x,.13,RZ,7,.02,.35);
+ for(const x0 of [-52,292])for(let k=-4;k<=4;k++)box(P.line,x0,.13,RZ+k*1.4,5,.02,.7);
+ box(P.line,120,.13,RZ-6.4,360,.02,.25);box(P.line,120,.13,RZ+6.4,360,.02,.25);
+ box(P.runway,170,0,-101,6,.11,20);
+ box(P.pave,160,0,-94,110,.1,16);
+ box(P.wall,160,0,-78,64,9,14);box(P.red,160,9,-78,64.2,.7,14.2);box(P.roof,160,9.7,-78,63,.2,13);
+ for(let x=134;x<=186;x+=13){box(P.door,x,.1,-70.9,8,6,.1);box(P.red,x,6.2,-70.9,8.6,.3,.16)}
+ put(P.grey,GW,96,8,-84,0,0,0,1.6,16,1.6);box(P.char,96,16,-84,6,.6,6);box(P.glassD,96,16.6,-84,5,2.4,5);box(P.white,96,19,-84,6.4,.5,6.4);
+ for(const [x,z] of [[80,-60],[210,-62],[222,-90],[70,-100],[230,-140],[20,-140],[-60,-150]])tree(x,z,1.1+rnd()*.3);
+ for(const [x,z,w,d] of [[200,-30,70,40],[270,-60,60,70],[250,6,50,30],[-10,-70,60,40],[120,-160,140,30]])box(rnd()<.5?P.rice1:P.rice3,x,0,z,w,.06,d);
+ for(let i=0;i<46;i++){const x=150+rnd()*170,z=-150+rnd()*165;if(z>-128&&z<-66&&x<240)continue;if(x<180&&z>-45)continue;tree(x,z,.9+rnd()*.5)}
+ for(let i=0;i<14;i++)tree(-60+rnd()*90,-60-rnd()*40,.9+rnd()*.4);
  flush(S);
+ place(sign('AIR CARGO',40,4.4,{top:BRAND||'HCM HUB'}),160,4.6,-70.85);
+
+ /* the sea: one animated plane, ripples drawn once on a canvas */
+ const wcv=document.createElement('canvas');wcv.width=wcv.height=256;
+ {const g=wcv.getContext('2d');const grd=g.createLinearGradient(0,0,256,256);grd.addColorStop(0,'#4f9fda');grd.addColorStop(1,'#58a9e0');g.fillStyle=grd;g.fillRect(0,0,256,256);
+  for(let i=0;i<90;i++){const x=Math.random()*256,y=Math.random()*256,l=6+Math.random()*20;g.strokeStyle=`rgba(255,255,255,${.1+Math.random()*.22})`;g.lineWidth=.8+Math.random()*1.4;
+   for(const ox of [-256,0,256])for(const oy of [-256,0,256]){g.beginPath();g.moveTo(x+ox,y+oy);g.quadraticCurveTo(x+ox+l/2,y+oy-2.2,x+ox+l,y+oy);g.stroke()}}}
+ const wtx=new T.CanvasTexture(wcv);wtx.wrapS=wtx.wrapT=T.RepeatWrapping;wtx.repeat.set(70,30);wtx.encoding=T.sRGBEncoding;wtx.anisotropy=R.capabilities.getMaxAnisotropy();
+ const sea=new T.Mesh(new T.PlaneGeometry(1000,420),new T.MeshPhongMaterial({map:wtx,specular:lin(0x9cc2e0),shininess:70}));
+ sea.rotation.x=-Math.PI/2;sea.position.set(436,.06,QZ+210);sea.receiveShadow=true;S.add(sea);
+ // foam along the quay and the breakwater
+ const foamM=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55});
+ const foam=[];for(const [x,z,w,d] of [[150,QZ+.5,220,1.2],[330,152.8,150,1.2],[330,147.2,150,1.2],[-12,QZ+.4,104,1.6],[480,QZ+.4,440,1.6]]){const f=new T.Mesh(new T.PlaneGeometry(w,d),foamM);f.rotation.x=-Math.PI/2;f.position.set(x,.09,z);S.add(f);foam.push(f)}
+
+ /* containers stacked in the yard: one instanced mesh */
+ const CC=[0xd6141e,0x2c7be5,0xd4960f,0x12917c,0x3d4a8f,0xe8eaee,0xb8432f,0x6b8fb3];
+ const yard=[];
+ for(const [x0,x1] of [[50,84],[196,250]])for(let x=x0;x<=x1;x+=7)for(const z of [42.5,47.5,52.5])if(rnd()<.92){const n=1+Math.floor(rnd()*3);for(let t=0;t<n;t++)yard.push([x,t,z])}
+ const CON=new T.InstancedMesh(new T.BoxGeometry(6.2,2.5,2.4),new T.MeshLambertMaterial({color:0xffffff}),yard.length);
+ CON.castShadow=true;CON.receiveShadow=true;
+ yard.forEach(([x,t,z],i)=>{CON.setMatrixAt(i,m4.compose(ve.set(x,.12+1.25+t*2.55,z),qu.identity(),sc.set(1,1,1)));CON.setColorAt(i,lin(CC[Math.floor(rnd()*CC.length)]))});
+ CON.instanceColor.needsUpdate=true;S.add(CON);
+
+ /* soft clouds drifting overhead, their shadows move over the ground */
+ const cloudM=new T.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.82,depthWrite:false});
+ const clouds=[],GC=new T.IcosahedronGeometry(1,2);
+ for(let i=0;i<5;i++){const g=new T.Group();for(let j=0;j<4;j++){const m=new T.Mesh(GC,cloudM);m.scale.set(9+rnd()*8,4+rnd()*3,8+rnd()*6);m.position.set(j*9-13,rnd()*2,rnd()*8-4);m.castShadow=true;g.add(m)}
+  g.position.set(-500+i*210+rnd()*60,96+rnd()*14,-260+rnd()*200);S.add(g);clouds.push(g)}
 
  const front=new T.Group();S.add(front);
  box(P.wall,0,0,HZ1-.25,56,HH,.5);box(P.wall,HX1-.25,0,HZ,.5,HH,30);
@@ -1392,7 +1455,7 @@ function build(){
  const WB=path([[260,23.5],[-416,23.5]]),BN=path([[260,23.5],[-205,23.5],[-327.3,-148.4]]);
  const EB=path([[-416,36.5],[260,36.5]]);
  const LOOP=path([[100,3],[108,3],[108,27.5],[24,27.5],[24,19],[-24,19],[-24,32.5],[100,32.5]],true);
- const trucks=fleet(TRUCK,14,decalGeo(8.4,1.316,3.05,-1.3)),vans=fleet(VAN,5,decalGeo(3.9,1.058,2.05,-.5)),vehicles=[];
+ const trucks=fleet(TRUCK,17,decalGeo(8.4,1.316,3.05,-1.3)),vans=fleet(VAN,5,decalGeo(3.9,1.058,2.05,-.5)),vehicles=[];
  for(let i=0;i<6;i++)vehicles.push({f:trucks,i,pa:i%2?BN:WB,s:i*WB.len/6,v:17});
  for(let i=0;i<4;i++)vehicles.push({f:trucks,i:6+i,pa:EB,s:i*EB.len/4+40,v:15});
  for(let i=0;i<3;i++)vehicles.push({f:vans,i,pa:LOOP,s:i*LOOP.len/3,v:10});
@@ -1401,6 +1464,45 @@ function build(){
  fixed.push({f:vans,i:3,x:SX-4,z:4.5,yaw:Math.PI/2},{f:vans,i:4,x:SX+12,z:4.8,yaw:-Math.PI/2});
  const mt=new T.Matrix4(),qt=new T.Quaternion(),Y=new T.Vector3(0,1,0),ONE=new T.Vector3(1,1,1),tp=new T.Vector3(),td=new T.Vector3();
  for(const v of fixed){v.f.set(v.i,mt.compose(tp.set(v.x,0,v.z),qt.setFromAxisAngle(Y,v.yaw),ONE))}
+ // trucks shuttling containers around the port yard
+ const PORT=path([[44,40.5],[44,46],[256,46],[256,40.5]],true);
+ for(let i=0;i<3;i++)vehicles.push({f:trucks,i:14+i,pa:PORT,s:i*PORT.len/3,v:9});
+
+ /* cargo ships: navy hull, white bridge at the stern, deck stacked with containers */
+ const SHIP=model(()=>{
+  box(P.hull,0,-1.5,0,11,4.6,56);put(P.hull,GB,0,.8,28,0,Math.PI/4,0,7.78,4.6,7.78);
+  box(P.hullR,0,-.15,0,11.08,.55,56.08);put(P.hullR,GB,0,.12,28,0,Math.PI/4,0,7.83,.55,7.83);
+  box(P.white,0,3.1,0,11.1,.3,56.1);
+  box(P.white,0,3.1,-22,9.4,7.4,6.5);box(P.white,0,10.5,-22,11,.4,7);box(P.glassD,0,8.6,-18.72,9,1.1,.1);
+  box(P.red,0,10.9,-24.2,2.6,3.6,2.6);box(P.dark,0,14.5,-24.2,2.7,.5,2.7);
+  for(let z=-14.5;z<=22;z+=6.6)for(const x of [-3.4,0,3.4]){const n=2+Math.floor(rnd()*2);for(let t=0;t<n;t++)box(CC[Math.floor(rnd()*CC.length)],x,3.4+t*2.55,z,3.1,2.5,6.2)}
+ });
+ const TUG=model(()=>{box(P.red,0,-.6,0,3.4,2,8);put(P.red,GB,0,.4,4,0,Math.PI/4,0,2.4,2,2.4);box(P.white,0,1.4,-.6,2.6,2.2,3.4);box(P.glassD,0,2.7,1.15,2.3,.7,.08);box(P.dark,0,3.6,-1.4,.8,1.6,.8)});
+ const ships=fleet(SHIP,2,decalGeo(26,5.56,1.4,2)),tugs=fleet(TUG,1,null);
+ const BERTH=new T.Vector3(150,0,QZ+6.9),FAR=new T.Vector3(720,0,96),SY=Math.atan2(BERTH.x-FAR.x,BERTH.z-FAR.z);
+
+ /* planes: a cargo jet doing touch-and-go circuits over the runway, one parked at the terminal */
+ const PLANE=model(()=>{
+  put(P.white,GW,0,0,0,Math.PI/2,0,0,1.7,24,1.7);put(P.white,GI,0,0,12,0,0,0,1.7,1.6,2.6);put(P.white,GI,0,.35,-12.2,0,0,0,1.3,1.4,3.2);
+  put(P.glassD,GB,0,.75,12.6,.5,0,0,1.8,.5,.9);
+  put(P.white,GB,0,-.5,1.5,0,0,0,30,.35,4.4);put(P.red,GB,14.6,-.5,1.5,0,0,0,1,.4,4.5);put(P.red,GB,-14.6,-.5,1.5,0,0,0,1,.4,4.5);
+  for(const x of [-6.5,6.5])put(P.grey,GW,x,-1.5,3.4,Math.PI/2,0,0,.85,3.4,.85);
+  put(P.red,GB,0,3.2,-11.6,-.35,0,0,.35,5.2,4.4);put(P.white,GB,0,.6,-12.2,0,0,0,10.5,.25,2.6);
+  put(P.dark,GW,0,-2.2,8,0,0,0,.15,2.2,.15);for(const x of [-2.4,2.4])put(P.dark,GW,x,-2.2,1,0,0,0,.18,2.2,.18)});
+ const planes=fleet(PLANE,3,decalGeo(12,1.72,.35,-1));
+ const AIR=path([[300,RZ],[-60,RZ],[-180,-150],[-200,-240],[-100,-290],[250,-290],[400,-240],[420,-160],[360,RZ]],true);
+ const altAt=s=>{const L=AIR.len;if(s<40)return 6*(1-s/40);if(s<200)return 0;if(s<L-300)return 46*sstep(200,640,s);return 46+(6-46)*sstep(L-300,L,s)};
+ const flights=[{s:0},{s:AIR.len/2}];
+ planes.set(2,mt.compose(tp.set(150,3.4,-96),qt.setFromAxisAngle(Y,Math.PI/2),ONE));
+
+ /* crane trolleys and spreaders moving containers between quay and ship */
+ const trolM=M(P.char),cabM=M(0x8d939e),cableM=M(P.dark),liftM=new T.MeshLambertMaterial({color:lin(0x2c7be5)});
+ const trolleys=CRX.map((x,k)=>{const g=new T.Group();
+  const tr=new T.Mesh(GB,trolM);tr.scale.set(10,1.4,3);tr.position.y=24;g.add(tr);
+  const cab=new T.Mesh(GB,cabM);cab.scale.set(2.2,1.8,2.2);cab.position.set(-3.2,22.4,0);g.add(cab);
+  const cab2=new T.Mesh(GB,cableM);g.add(cab2);
+  const box2=new T.Mesh(new T.BoxGeometry(6.2,2.5,2.4),k===1?M(0xd6141e):k===2?M(0xd4960f):liftM);box2.rotation.y=Math.PI/2;box2.castShadow=true;g.add(box2);
+  g.position.x=x;S.add(g);g.traverse(m=>{if(m.isMesh)m.castShadow=true});return{g,cab2,box2,ph:k*2.1}});
 
  /* parcels on the sorting line */
  const CH_PATH=CHX.map(x=>path([[-18,3],[-18,-4],[18,-4],[18,-12],[x,-12],[x,-19.2]]));
@@ -1414,7 +1516,7 @@ function build(){
  let spawn=0;
 
  /* camera stops, one per chapter */
- const K=[{x:6,y:0,z:-6,zoom:.44,az:40},{x:118,y:0,z:-1,zoom:1.18,az:43},{x:-2,y:2,z:-11,zoom:.93,az:45},{x:-163,y:2,z:22,zoom:1.05,az:40},{x:57,y:6,z:-20,zoom:1.4,az:24}];
+ const K=[{x:60,y:0,z:-10,zoom:.34,az:40},{x:118,y:0,z:-1,zoom:1.18,az:43},{x:-2,y:2,z:-11,zoom:.93,az:45},{x:-163,y:2,z:22,zoom:1.05,az:40},{x:57,y:6,z:-20,zoom:1.4,az:24}];
  const EL=34*Math.PI/180;
  function goal(c){const i=Math.min(K.length-2,Math.floor(c)),f=sstep(.16,.84,c-i),a=K[i],b=K[i+1];
   const dist=Math.hypot(b.x-a.x,b.z-a.z),dip=dist>100?Math.sin(Math.PI*f)*clamp((dist-100)/180,0,.55):0;
@@ -1454,6 +1556,31 @@ function build(){
    if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*7);
    v.f.set(v.i,mt.compose(tp,qt.setFromAxisAngle(Y,v.yaw),ONE))}
   trucks.commit();vans.commit();
+  const tS=(now-born)/1000;
+  // sea ripples drift
+  if(!still){wtx.offset.x=(tS*.006)%1;wtx.offset.y=(tS*.011)%1;for(const f of foam)f.material.opacity=.42+.16*Math.sin(tS*1.3)}
+  // ship A: sails in, berths, waits, is towed back out; ship B cruises far out
+  {const cyc=still?30:tS%84;const e=cyc<32?1-Math.pow(1-cyc/32,3):cyc<54?1:1-Math.pow((cyc-54)/30,2.2);
+   tp.lerpVectors(FAR,BERTH,e);tp.y=Math.sin(tS*.9)*.18;
+   ships.set(0,mt.compose(tp,qt.setFromEuler(eu.set(Math.sin(tS*.7)*.012,SY,Math.sin(tS*.6)*.02,'YXZ')),ONE));
+   const fx=Math.sin(SY),fz=Math.cos(SY);td.set(tp.x+fx*44-fz*3,0,tp.z+fz*44+fx*3);
+   tugs.set(0,mt.compose(td,qt.setFromAxisAngle(Y,SY+(cyc>54&&cyc<84?Math.PI:0)),ONE));
+   const a=still?1:tS*.075,bx=330+250*Math.cos(a),bz=240+52*Math.sin(a);
+   tp.set(bx,Math.sin(tS*.8+1)*.2,bz);ships.set(1,mt.compose(tp,qt.setFromAxisAngle(Y,Math.atan2(-250*Math.sin(a),52*Math.cos(a))),ONE));
+   ships.commit();tugs.commit()}
+  // cranes: trolley runs out over the ship, lowers, lifts, comes back
+  for(const c of trolleys){const u=still?.5:(Math.sin(tS*.42+c.ph)+1)/2,z=48+u*30,drop=6+10*Math.pow(Math.sin(tS*.84+c.ph*2)*.5+.5,2);
+   c.g.children[0].position.z=z;c.g.children[1].position.z=z;
+   c.cab2.scale.set(.18,drop,.18);c.cab2.position.set(0,24-drop/2,z);c.box2.position.set(0,24-drop-1.3,z)}
+  // planes
+  for(let i=0;i<flights.length;i++){const f=flights[i];if(!still)f.s=(f.s+(f.s%AIR.len<200?30:42)*dt)%AIR.len;
+   along(AIR,f.s,tp,td);const s2=(f.s+4)%AIR.len;const y0=altAt(f.s),y1=altAt(s2);tp.y=y0+3.4;
+   const yaw=Math.atan2(td.x,td.z);if(f.yaw===undefined)f.yaw=yaw;let dy=yaw-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*1.6);
+   f.roll=(f.roll||0)+((-dy*1.2)-(f.roll||0))*Math.min(1,dt*3);
+   planes.set(i,mt.compose(tp,qt.setFromEuler(eu.set(-Math.atan2(y1-y0,4),f.yaw,Math.max(-.55,Math.min(.55,f.roll)),'YXZ')),ONE))}
+  planes.commit();
+  // clouds
+  if(!still)for(const g of clouds){g.position.x+=dt*3.2;if(g.position.x>520)g.position.x=-620}
   // parcels
   if(!still){spawn-=dt;if(spawn<=0&&parcels.length<PMAX){parcels.push({k:pickLane(),s:0});spawn=.38}}
   for(let i=parcels.length-1;i>=0;i--){const p=parcels[i],pa=CH_PATH[p.k];if(!still)p.s+=4.3*dt;if(p.s>=pa.len){parcels.splice(i,1);continue}
