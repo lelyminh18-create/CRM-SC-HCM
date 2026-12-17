@@ -51,8 +51,7 @@ html{scroll-padding-top:62px}
 .home{position:relative;height:560vh;background:var(--paper)}
 .stage{position:sticky;top:62px;height:calc(100vh - 62px);overflow:hidden;background:#edf3f7}
 @supports(height:100dvh){.stage{height:calc(100dvh - 62px)}}
-#world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
-.stage{contain:layout paint}
+#world{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease;filter:saturate(1.1) contrast(1.05)}
 .stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 55% 55%,transparent 60%,rgba(20,32,48,.16) 100%)}
 .home.ready #world{opacity:1}
 .home.night .stage{background:#0a1424}
@@ -122,8 +121,7 @@ html{scroll-padding-top:62px}
 .head p{color:var(--ink-2);max-width:54ch;font-size:15.5px}
 
 .flow{position:relative;height:400px;margin-top:22px;user-select:none;background:radial-gradient(120% 90% at 0% 50%,#fff 0%,#fbfcfe 55%,#f4f7fb 100%);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 0 rgba(20,24,33,.03),0 24px 48px -36px rgba(20,40,80,.35)}
-.pcl{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px;contain:strict}
-.pcl i{position:absolute;left:0;top:0;width:8px;height:5px;border-radius:1.5px;background:#fff;box-shadow:0 0 0 1px rgba(28,29,34,.5);will-change:transform,opacity;opacity:0}
+.flow>svg{clip-path:inset(0 round 18px)}
 .flow>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .src{position:absolute;left:26px;top:50%;transform:translateY(-50%);width:124px}
 .src b{display:block;font:600 58px/1 var(--cond);letter-spacing:-.01em;background:linear-gradient(180deg,var(--ink),#3b4252);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -418,7 +416,6 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--
     <defs><clipPath id="reveal"><rect id="revealRect" x="0" y="-20" width="4000" height="1000"/></clipPath></defs>
     <g clip-path="url(#reveal)"><g id="ribs"></g><g id="bars"></g><g id="parcels"></g></g>
    </svg>
-   <div class="pcl" id="pcl" aria-hidden="true"></div>
    <div id="chutes"></div>
    <div class="tip" id="tip" hidden></div>
   </div>
@@ -892,7 +889,7 @@ function tick(now){
   if(l.v<=0)continue;
   if(!l.next)l.next=now+Math.random()*900;
   if(now>=l.next&&parcels.length<36){
-   const el=document.createElement('i');$('pcl').appendChild(el);
+   const el=document.createElementNS('http://www.w3.org/2000/svg','rect');el.setAttribute('width',8);el.setAttribute('height',5);el.setAttribute('rx',1.3);el.setAttribute('fill','#fff');el.setAttribute('stroke','rgba(28,29,34,.55)');el.setAttribute('stroke-width',1);el.style.opacity=0;g.appendChild(el);
    const off=Math.random()-.5;
    parcels.push({l,el,t0:now,dur:2700+Math.random()*700,off});
    l.next=now+Math.max(650,Math.min(6200,5200/Math.pow(l.v,.55)))*(.65+Math.random()*.7);
@@ -903,7 +900,7 @@ function tick(now){
   if(t>=1){p.el.remove();parcels.splice(i,1);continue}
   const a=p.l.ly+p.l.hl/2,b=p.l.ry+p.l.hr/2,sm=bez(0,0,1,1,t),th=Math.max(0,p.l.hl*(1-sm)+p.l.hr*sm-7);
   const x=bez(FL.x1,xm,xm,FL.x2,t),y=bez(a,a,b,b,t)+p.off*th;
-  p.el.style.transform=`translate3d(${(x-4).toFixed(1)}px,${(y-2.5).toFixed(1)}px,0)`;
+  p.el.setAttribute('x',x-4);p.el.setAttribute('y',y-2.5);
   p.el.style.opacity=t<.08?t/.08*.9:t>.9?(1-t)/.1*.9:.9}
  raf=requestAnimationFrame(tick)}
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)startFlow()}).observe(flowEl);
@@ -1148,11 +1145,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const navH=()=>$('nav').offsetHeight;
 const span=()=>Math.max(1,home.offsetHeight-stage.offsetHeight);
-const G={top:0,span:1,nav:62};
-function measure(){G.nav=navH();G.top=home.getBoundingClientRect().top+scrollY;G.span=span()}
-measure();addEventListener('resize',measure);addEventListener('load',measure);
-if(window.ResizeObserver)new ResizeObserver(measure).observe(home);
-function prog(){return clamp((scrollY+G.nav-G.top)/G.span,0,1)}
+function prog(){return clamp((navH()-home.getBoundingClientRect().top)/span(),0,1)}
 
 /* chapters and the step bar work with or without 3D */
 let chap=-1;
@@ -1486,17 +1479,10 @@ function build(){
   if(dec&&DEC){const im=new T.InstancedMesh(dec,DEC,n);im.receiveShadow=true;im.frustumCulled=false;im.renderOrder=2;im.instanceMatrix.setUsage(T.DynamicDrawUsage);S.add(im);ms.push(im)}
   return{set(i,m){for(const im of ms)im.setMatrixAt(i,m)},commit(){for(const im of ms)im.instanceMatrix.needsUpdate=true}}}
  function path(pts,closed){const p=pts.map(a=>new T.Vector3(a[0],0,a[1]));if(closed)p.push(p[0].clone());const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+p[i].distanceTo(p[i-1]));return{p,L,len:L[L.length-1]}}
- function roundPath(pts,closed,r){const n=pts.length,out=[],V=pts.map(a=>new T.Vector2(a[0],a[1])),get=i=>V[(i+n)%n];
-  for(let i=0;i<n;i++){const c=V[i];if(!closed&&(i===0||i===n-1)){out.push([c.x,c.y]);continue}
-   const da=get(i-1).clone().sub(c),db=get(i+1).clone().sub(c),la=da.length(),lb=db.length();da.normalize();db.normalize();
-   if(da.dot(db)<-.9995){out.push([c.x,c.y]);continue}
-   const rr=Math.min(r,la*.45,lb*.45),p0=c.clone().addScaledVector(da,rr),p1=c.clone().addScaledVector(db,rr),m=Math.max(6,Math.ceil(rr/1.2));
-   for(let k=0;k<=m;k++){const t=k/m,u=1-t;out.push([u*u*p0.x+2*u*t*c.x+t*t*p1.x,u*u*p0.y+2*u*t*c.y+t*t*p1.y])}}
-  return out}
- function along(pa,s,pos,dir){s=((s%pa.len)+pa.len)%pa.len;let lo=1,hi=pa.L.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(pa.L[mid]<s)lo=mid+1;else hi=mid}let i=lo;const a=pa.p[i-1],b=pa.p[i],t=(s-pa.L[i-1])/((pa.L[i]-pa.L[i-1])||1);pos.lerpVectors(a,b,t);if(dir)dir.subVectors(b,a).normalize();return{i,t}}
- const WB=path([[260,23.5],[-416,23.5]]),BN=path(roundPath([[260,23.5],[-205,23.5],[-327.3,-148.4]],false,16));
+ function along(pa,s,pos,dir){s=((s%pa.len)+pa.len)%pa.len;let i=1;while(i<pa.L.length-1&&pa.L[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],t=(s-pa.L[i-1])/((pa.L[i]-pa.L[i-1])||1);pos.lerpVectors(a,b,t);if(dir)dir.subVectors(b,a).normalize();return{i,t}}
+ const WB=path([[260,23.5],[-416,23.5]]),BN=path([[260,23.5],[-205,23.5],[-327.3,-148.4]]);
  const EB=path([[-416,36.5],[260,36.5]]);
- const LOOP=path(roundPath([[100,3],[108,3],[108,27.5],[24,27.5],[24,19],[-24,19],[-24,32.5],[100,32.5]],true,4),true);
+ const LOOP=path([[100,3],[108,3],[108,27.5],[24,27.5],[24,19],[-24,19],[-24,32.5],[100,32.5]],true);
  const trucks=fleet(TRUCK,17,decalGeo(8.4,1.316,3.05,-1.3)),vans=fleet(VAN,5,decalGeo(3.9,1.058,2.05,-.5)),vehicles=[];
  for(let i=0;i<6;i++)vehicles.push({f:trucks,i,pa:i%2?BN:WB,s:i*WB.len/6,v:17});
  for(let i=0;i<4;i++)vehicles.push({f:trucks,i:6+i,pa:EB,s:i*EB.len/4+40,v:15});
@@ -1507,7 +1493,7 @@ function build(){
  const mt=new T.Matrix4(),qt=new T.Quaternion(),Y=new T.Vector3(0,1,0),ONE=new T.Vector3(1,1,1),tp=new T.Vector3(),td=new T.Vector3();
  for(const v of fixed){v.f.set(v.i,mt.compose(tp.set(v.x,0,v.z),qt.setFromAxisAngle(Y,v.yaw),ONE))}
  // trucks shuttling containers around the port yard
- const PORT=path(roundPath([[194,40.5],[194,46],[406,46],[406,40.5]],true,2.6),true);
+ const PORT=path([[194,40.5],[194,46],[406,46],[406,40.5]],true);
  for(let i=0;i<3;i++)vehicles.push({f:trucks,i:14+i,pa:PORT,s:i*PORT.len/3,v:9});
 
  /* cargo ships: navy hull, white bridge at the stern, deck stacked with containers */
@@ -1532,7 +1518,7 @@ function build(){
   put(P.red,GB,0,3.2,-11.6,-.35,0,0,.35,5.2,4.4);put(P.lamp,GB,0,5.9,-13.2,0,0,0,.4,.4,.4);put(P.lamp,GB,0,-1.9,4,0,0,0,.5,.3,.5);put(P.white,GB,0,.6,-12.2,0,0,0,10.5,.25,2.6);
   put(P.dark,GW,0,-2.2,8,0,0,0,.15,2.2,.15);for(const x of [-2.4,2.4])put(P.dark,GW,x,-2.2,1,0,0,0,.18,2.2,.18)});
  const planes=fleet(PLANE,3,decalGeo(12,1.72,.35,-1));
- const AIR=path(roundPath([[300,RZ],[-60,RZ],[-180,-150],[-200,-240],[-100,-290],[250,-290],[400,-240],[420,-160],[360,RZ]],true,80),true);
+ const AIR=path([[300,RZ],[-60,RZ],[-180,-150],[-200,-240],[-100,-290],[250,-290],[400,-240],[420,-160],[360,RZ]],true);
  const altAt=s=>{const L=AIR.len;if(s<40)return 6*(1-s/40);if(s<200)return 0;if(s<L-300)return 46*sstep(200,640,s);return 46+(6-46)*sstep(L-300,L,s)};
  const flights=[{s:0},{s:AIR.len/2}];
  planes.set(2,mt.compose(tp.set(150,3.4,-96),qt.setFromAxisAngle(Y,Math.PI/2),ONE));
@@ -1566,7 +1552,7 @@ function build(){
  const cur={...K[0],zoom:.3,az:22};
  const vR=new T.Vector3(),vU=new T.Vector3();
  function aim(t){
-  const W=SW||stage.clientWidth,H=SH||stage.clientHeight,asp=W/H,wide=W>760;
+  const W=stage.clientWidth,H=stage.clientHeight,asp=W/H,wide=W>760;
   const halfH=34*(asp>=1?Math.max(1,1.35/asp):Math.min(1.75,1.05/asp))/t.zoom,halfW=halfH*asp;
   cam.aspect=asp;cam.updateProjectionMatrix();
   const az=t.az*Math.PI/180,el=(19+13*clamp((.95-t.zoom)/.6,0,1))*Math.PI/180,dist=halfH/Math.tan(cam.fov*Math.PI/360);
@@ -1574,8 +1560,7 @@ function build(){
   vR.set(1,0,0).applyQuaternion(cam.quaternion);vU.set(0,1,0).applyQuaternion(cam.quaternion);
   cam.position.addScaledVector(vR,wide?-halfW*.3:0).addScaledVector(vU,wide?0:-halfH*.26);
   sun.position.set(t.x+SUN.x*260,SUN.y*260,t.z+SUN.z*260);sun.target.position.set(t.x,0,t.z);sun.target.updateMatrixWorld()}
- let SW=stage.clientWidth,SH=stage.clientHeight;
- function size(){SW=stage.clientWidth;SH=stage.clientHeight;R.setSize(SW,SH,false)}
+ function size(){const W=stage.clientWidth,H=stage.clientHeight;R.setSize(W,H,false)}
  size();new ResizeObserver(size).observe(stage);
 
  /* render loop, paused when the home page is off screen or the tab is hidden */
@@ -1596,7 +1581,7 @@ function build(){
   front.scale.y=1-.82*L;
   // vehicles
   for(const v of vehicles){if(!still)v.s+=v.v*dt;along(v.pa,v.s,tp,td);const yaw=Math.atan2(td.x,td.z);
-   if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*12);
+   if(v.yaw===undefined)v.yaw=yaw;let dy=yaw-v.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));v.yaw+=dy*Math.min(1,dt*7);
    v.f.set(v.i,mt.compose(tp,qt.setFromAxisAngle(Y,v.yaw),ONE))}
   trucks.commit();vans.commit();
   const tS=(now-born)/1000;if(window.__night)window.__night(dt);if(window.__perf)window.__perf(dt);if(window.__fireflies)window.__fireflies(tS,window.__nightE?window.__nightE():0);{const wu=window.__waterU&&window.__waterU();if(wu)wu.time.value=tS*.5}
@@ -1616,10 +1601,10 @@ function build(){
    c.g.children[0].position.z=z;c.g.children[1].position.z=z;
    c.cab2.scale.set(.18,drop,.18);c.cab2.position.set(0,24-drop/2,z);c.box2.position.set(0,24-drop-1.3,z)}
   // planes
-  for(let i=0;i<flights.length;i++){const f=flights[i],AL=AIR.len;if(!still){const sp=f.s>AL-260?42-14*sstep(AL-260,AL,f.s):28+14*sstep(120,330,f.s);f.s=(f.s+sp*dt)%AL}
+  for(let i=0;i<flights.length;i++){const f=flights[i];if(!still)f.s=(f.s+(f.s%AIR.len<200?30:42)*dt)%AIR.len;
    along(AIR,f.s,tp,td);const s2=(f.s+4)%AIR.len;const y0=altAt(f.s),y1=altAt(s2);tp.y=y0+3.4;
-   const yaw=Math.atan2(td.x,td.z);if(f.yaw===undefined)f.yaw=yaw;let dy=yaw-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const ky=Math.min(1,dt*7);f.yaw+=dy*ky;const rate=dt>0?dy*ky/dt:0;
-   f.roll=(f.roll||0)+(clamp(-rate*1.1,-.6,.6)-(f.roll||0))*Math.min(1,dt*2.5);
+   const yaw=Math.atan2(td.x,td.z);if(f.yaw===undefined)f.yaw=yaw;let dy=yaw-f.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));f.yaw+=dy*Math.min(1,dt*1.6);
+   f.roll=(f.roll||0)+((-dy*1.2)-(f.roll||0))*Math.min(1,dt*3);
    planes.set(i,mt.compose(tp,qt.setFromEuler(eu.set(-Math.atan2(y1-y0,4),f.yaw,Math.max(-.55,Math.min(.55,f.roll)),'YXZ')),ONE))}
   planes.commit();
   // clouds
@@ -1708,14 +1693,14 @@ function build(){
  window.__waterU=()=>waterU;window.__nightE=()=>NIGHTE;
  /* ---------- adaptive quality: measure frame time, step down resolution and update rates on slow machines ---------- */
  {const dpr=window.devicePixelRatio||1;
-  const TIERS=[{pr:Math.min(dpr,1.25),w:2,sh:1},{pr:1,w:2,sh:1},{pr:.85,w:3,sh:2},{pr:.72,w:6,sh:3}];
-  let tier=0,n=0,acc=0,cnt=0,settle=0,good=0,ups=0;
+  const TIERS=[{pr:Math.min(dpr,1.25),w:2,sh:2},{pr:1,w:3,sh:3},{pr:.85,w:5,sh:4},{pr:.7,w:10,sh:6}];
+  let tier=0,n=0,acc=0,cnt=0,settle=0;
   if(WATER){const ob=WATER.onBeforeRender;WATER.onBeforeRender=function(...a){if(n%TIERS[tier].w===0)ob.apply(this,a)}}
-  const apply=()=>{R.setPixelRatio(TIERS[tier].pr);R.setSize(SW,SH,false);settle=1.5};
+  const apply=()=>{R.setPixelRatio(TIERS[tier].pr);R.setSize(stage.clientWidth,stage.clientHeight,false);settle=1.5};
   window.__perf=dt=>{n++;if(n%TIERS[tier].sh===0)R.shadowMap.needsUpdate=true;
    if(settle>0){settle-=dt;return}acc+=dt;cnt++;
    if(acc>2.5){const avg=acc/cnt;acc=0;cnt=0;
-    if(avg>1/40&&tier<TIERS.length-1){tier++;good=0;apply()}else if(avg<1/58&&tier>0&&ups<1){if(++good>=3){tier--;ups++;good=0;apply()}}else good=0}};
+    if(avg>1/38&&tier<TIERS.length-1){tier++;apply()}else if(avg<1/57&&tier>0){tier--;apply()}}};
   window.__forceShadow=()=>{R.shadowMap.needsUpdate=true}}
  /* ---------- night mode: moonlight, lit windows, lamps with light pools on the ground, point lights at the busy spots ---------- */
  {const STD=new Set();S.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial)STD.add(o.material)});
