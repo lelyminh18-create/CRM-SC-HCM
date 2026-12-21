@@ -1886,38 +1886,34 @@ function build(){
     for(const c of L){const dx=x-c[0],dz=z-c[1],r=c[2]+RAD;if(dx*dx+dz*dz<r*r)return NaN}}
    return h}
 
-  /* the mascot: a round little penguin in a red safety helmet and a red scarf, waddling about */
+  /* the mascot: a cheerful grey husky pup with a white face, pointed ears and a red collar, running upright */
   const sm=(h,ro=.6,o={})=>new T.MeshStandardMaterial(Object.assign({color:lin(h),roughness:ro,metalness:0,envMapIntensity:.5},o));
-  const hm={navy:sm(0x232c45,.5),belly:sm(0xf8f5ef,.7),white:sm(0xffffff,.35),red:sm(0xd6141e,.38),red2:sm(0xa80f18,.45),beak:sm(0xf3a024,.4),foot:sm(0xf08a1c,.55),
-   eye:sm(0x0d0f13,.12),shine:sm(0xffffff,.2,{emissive:lin(0xffffff),emissiveIntensity:.7}),blush:sm(0xf59aa8,.75),kraft:sm(0xc99a66,.88),tape:sm(0xe6cf9c,.55)};
-  hm.white.emissive=new T.Color(0xffffff);hm.white.emissiveIntensity=0;
-  const Sp=(r,a=24,b=18)=>new T.SphereGeometry(r,a,b),Bx=(w,h,d)=>new T.BoxGeometry(w,h,d);
+  const hm={fur:sm(0x8a93a6,.72),cream:sm(0xfbfaf7,.75),char:sm(0x6f788c,.7),red:sm(0xd6141e,.4),white:sm(0xf2c94c,.3,{metalness:.4}),nose:sm(0x17181c,.2),
+   eye:sm(0x0d0f13,.12),shine:sm(0xffffff,.2,{emissive:lin(0xffffff),emissiveIntensity:.7}),mouth:sm(0x7a1620,.6),tongue:sm(0xf27b8c,.5),blush:sm(0xf7a4b1,.75),pad:sm(0xf3b3bd,.7),kraft:sm(0xc99a66,.88),tape:sm(0xe6cf9c,.55)};
+  hm.white.emissive=lin(0xffc94a);hm.white.emissiveIntensity=0;
+  const Sp=(r,a=24,b=18)=>new T.SphereGeometry(r,a,b),Bx=(w,h,d)=>new T.BoxGeometry(w,h,d),Cy=(a,b,h,n=16)=>new T.CylinderGeometry(a,b,h,n);
   const part=(g,m,x,y,z,par,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;par.add(o);return o};
   const hero=new T.Group(),body=new T.Group();hero.add(body);hero.visible=false;S.add(hero);
   const WALKV=3.2,RUNV=8;
-  // feet stay on the ground while the body rocks above them
-  const feet=[];for(const sd of [-1,1]){const f=new T.Group();f.position.set(sd*.17,0,.05);hero.add(f);part(Sp(.13,18,10),hm.foot,0,.045,.09,f,1,.36,1.45);feet.push({f,sd})}
-  part(Sp(.5,32,24),hm.navy,0,.67,0,body,.86,1.12,.82);
-  part(Sp(.44,32,24),hm.belly,0,.63,.12,body,.76,1,.72);
-  const head=new T.Group();head.position.y=1.27;body.add(head);
-  part(Sp(.34,32,24),hm.navy,0,0,0,head,1,.95,.95);
-  part(Sp(.3,28,20),hm.belly,0,-.03,.09,head,.94,.86,.86);
-  const eyes=[];for(const sd of [-1,1]){const e=new T.Group();e.position.set(sd*.11,.03,.3);head.add(e);
-   part(Sp(.064,18,14),hm.eye,0,0,0,e,1,1.15,.55);part(Sp(.019,10,8),hm.shine,sd*-.017+.012,.027,.03,e);eyes.push(e);
-   part(Sp(.05,14,10),hm.blush,sd*.2,-.085,.255,head,1,.55,.35)}
-  part(new T.ConeGeometry(.068,.17,18),hm.beak,0,-.06,.39,head).rotation.x=Math.PI/2;
-  // helmet with a reflective stripe over the top
-  part(new T.SphereGeometry(.365,32,16,0,Math.PI*2,0,Math.PI*.5),hm.red,0,.15,-.01,head,1,.74,1);
-  part(new T.CylinderGeometry(.385,.385,.028,36),hm.red2,0,.15,-.01,head);
-  part(new T.CylinderGeometry(.24,.24,.022,28,1,false,-Math.PI/2,Math.PI),hm.red2,0,.15,.2,head,1.05,1,1.05);
-  {const st=part(new T.TorusGeometry(.345,.028,8,40,Math.PI),hm.white,0,.15,-.01,head,1,.74,1);st.rotation.y=Math.PI/2}
-  part(Sp(.035,12,10),hm.red2,0,.42,-.01,head);
-  // scarf with a tail that flutters behind
-  {const sc=part(new T.TorusGeometry(.35,.065,12,36),hm.red,0,.95,0,body,1.02,.97,1);sc.rotation.x=Math.PI/2}
-  const tail=new T.Group();tail.position.set(.1,.95,-.34);body.add(tail);part(Bx(.12,.34,.05),hm.red,0,-.17,0,tail);part(Bx(.125,.05,.055),hm.white,0,-.3,0,tail);
-  const fl=[];for(const sd of [-1,1]){const g=new T.Group();g.position.set(sd*.4,.9,0);body.add(g);part(Sp(.2,18,12),hm.navy,0,-.26,0,g,.3,1.25,.62);fl.push({g,sd})}
+  const legs=[];for(const sd of [-1,1]){const h=new T.Group();h.position.set(sd*.13,.44,0);body.add(h);
+   part(Cy(.095,.085,.3),hm.fur,0,-.15,0,h);part(Sp(.115,18,12),hm.cream,0,-.36,.04,h,1,.72,1.3);part(Sp(.05,10,8),hm.pad,0,-.4,.16,h,1,.5,.4);legs.push({h,sd})}
+  part(Sp(.3,28,20),hm.fur,0,.64,0,body,1,1.08,.9);part(Sp(.24,24,16),hm.cream,0,.6,.1,body,.98,1.05,.78);
+  {const c=part(new T.TorusGeometry(.2,.045,10,30),hm.red,0,.88,0,body,1,1,.95);c.rotation.x=Math.PI/2;
+   const tag=part(Cy(.055,.055,.02,20),hm.white,0,.8,.205,body);tag.rotation.x=Math.PI/2}
+  const tail=new T.Group();tail.position.set(0,.58,-.25);body.add(tail);part(Sp(.075,14,10),hm.fur,0,.1,-.05,tail,1,1.8,1);part(Sp(.06,12,8),hm.cream,0,.23,-.07,tail);
+  const arms=[];for(const sd of [-1,1]){const a=new T.Group();a.position.set(sd*.27,.8,0);body.add(a);part(Cy(.07,.062,.22),hm.fur,0,-.12,0,a);part(Sp(.085,14,10),hm.cream,0,-.26,0,a);arms.push({a,sd})}
+  const head=new T.Group();head.position.y=1.2;body.add(head);
+  part(Sp(.38,32,24),hm.fur,0,0,0,head,1.08,.95,.98);
+  part(Sp(.16,24,16),hm.cream,0,-.1,.28,head,1.25,.82,.85);
+  part(Sp(.048,14,10),hm.nose,0,-.04,.42,head,1.2,.85,.9);
+  part(Sp(.075,16,12),hm.mouth,0,-.18,.34,head,1.25,.85,.5);part(Sp(.04,12,8),hm.tongue,0,-.215,.365,head,1.2,.7,.6);
+  part(Sp(.33,28,20),hm.cream,0,-.06,.1,head,.98,.78,.84);
+  const eyes=[];for(const sd of [-1,1]){const e=new T.Group();e.position.set(sd*.15,.06,.31);head.add(e);
+   part(Sp(.07,18,14),hm.eye,0,0,0,e,1,1.2,.55);part(Sp(.022,10,8),hm.shine,-.02,.03,.03,e);part(Sp(.011,8,6),hm.shine,.02,-.025,.03,e);eyes.push(e);
+   part(Sp(.055,14,10),hm.blush,sd*.27,-.09,.24,head,1,.55,.35)}
+  const ears=[];for(const sd of [-1,1]){const g=new T.Group();g.position.set(sd*.22,.25,-.03);head.add(g);part(new T.ConeGeometry(.13,.3,18),hm.char,0,.13,0,g,1,1,.55);part(new T.ConeGeometry(.075,.19,14),hm.pad,0,.1,.035,g,1,1,.3);g.rotation.z=-sd*.28;ears.push({g,sd})}
   const carry=new T.Group();carry.visible=false;body.add(carry);
-  part(Bx(.5,.36,.4),hm.kraft,0,.74,.5,carry);part(Bx(.11,.365,.405),hm.tape,0,.74,.5,carry);
+  part(Bx(.46,.34,.38),hm.kraft,0,.78,.42,carry);part(Bx(.1,.345,.385),hm.tape,0,.78,.42,carry);
 
   /* the job marker: a column of light, a ring on the ground, a floating parcel or pin */
   const bcv=document.createElement('canvas');bcv.width=4;bcv.height=128;
@@ -1970,24 +1966,24 @@ function build(){
   const keys=new Set(),kd=c=>keys.has(c),joy={x:0,y:0,id:null};
   function tryMove(nx,nz){const h=support(nx,nz,HP.y);if(h!==h)return false;HP.x=nx;HP.z=nz;return true}
 
-  /* waddle: feet step in turn, the body rocks side to side, flippers flap more as it speeds up, blinks now and then */
-  let ph=0,tI=0,blink=2.5;const ease=(o,k,v)=>o+(v-o)*k;
+  /* run cycle: legs and arms swing in turn, the body bounces, ears flop and lag behind, the tail wags, eyes blink */
+  let ph=0,tI=0,blink=2.5,earV=[0,0];const ease=(o,k,v)=>o+(v-o)*k;
   function animate(dt,spd,air,turn){tI+=dt;
    const k=clamp(spd/WALKV,0,1),r=clamp((spd-WALKV)/(RUNV-WALKV),0,1),sk=Math.min(1,dt*16),hold=carry.visible;
-   if(!air)ph+=dt*Math.PI*2*spd/(1.2+1.0*r);
-   const s=.14*k+.24*r;
-   for(const F of feet){const p=ph+(F.sd>0?Math.PI:0),up=Math.max(0,Math.sin(p));
-    F.f.position.y=ease(F.f.position.y,sk,air?.16:up*(.1*k+.16*r));F.f.position.z=ease(F.f.position.z,sk,air?(F.sd>0?.18:-.05):.05-Math.cos(p)*s);
-    F.f.rotation.x=ease(F.f.rotation.x,sk,air?-.4:-up*.5*k)}
-   body.position.y=ease(body.position.y,Math.min(1,dt*18),air?.05:(.035*k+.08*r)*Math.abs(Math.sin(ph))+(k<.05?.01*Math.sin(tI*2):0));
-   body.rotation.z=ease(body.rotation.z,Math.min(1,dt*10),(air?0:Math.sin(ph)*(.13*k-.05*r))+clamp(-turn*.04*(k+r),-.22,.22)+(k<.05?.03*Math.sin(tI*1.1):0));
-   body.rotation.x=ease(body.rotation.x,Math.min(1,dt*8),.06*k+.2*r+(air?.1:0));
-   body.rotation.y=air?0:Math.sin(ph)*.07*k;
-   for(const F of fl){const flap=air?Math.sin(tI*20)*.35:r*Math.sin(ph*2)*.3;
-    F.g.rotation.z=ease(F.g.rotation.z,sk,hold?F.sd*.05:F.sd*((air?1.25:.12+.2*k+.55*r)+flap+(k<.05?.06*Math.max(0,Math.sin(tI*1.7))**8:0)));
-    F.g.rotation.x=ease(F.g.rotation.x,sk,hold?-1.05:air?0:-.15*r+Math.sin(ph+(F.sd>0?0:Math.PI))*.25*k*(1-r))}
-   head.rotation.z=-body.rotation.z*.5;head.rotation.y=k<.05?Math.sin(tI*.6)*.3:head.rotation.y*.9;head.rotation.x=-body.rotation.x*.4;
-   tail.rotation.x=.2+spd*.07+Math.sin(tI*(6+spd))*(.06+.05*k);tail.rotation.z=Math.sin(tI*4.3)*.08;
+   if(!air)ph+=dt*Math.PI*2*spd/(1.6+1.0*r);
+   const A=.55*k+.35*r;
+   for(const L of legs){const p=ph+(L.sd>0?Math.PI:0);L.h.rotation.x=ease(L.h.rotation.x,sk,air?(L.sd>0?-.8:.4):-A*Math.sin(p))}
+   for(const a of arms){const p=ph+(a.sd>0?Math.PI:0);
+    a.a.rotation.x=ease(a.a.rotation.x,sk,hold?-1.15:air?-2.4:A*1.1*Math.sin(p));
+    a.a.rotation.z=ease(a.a.rotation.z,sk,a.sd*(hold?.12:air?.5:.2+.25*r))}
+   const bob=air?0:(.04*k+.09*r)*Math.abs(Math.sin(ph))+(k<.05?.012*Math.sin(tI*2.4):0);
+   body.position.y=ease(body.position.y,Math.min(1,dt*20),bob);
+   body.rotation.x=ease(body.rotation.x,Math.min(1,dt*8),.05*k+.2*r+(air?.08:0));
+   body.rotation.z=ease(body.rotation.z,Math.min(1,dt*6),clamp(-turn*.04*(k+r),-.22,.22)+(air?0:Math.sin(ph)*.04*k));
+   head.rotation.x=-body.rotation.x*.5+(air?-.15:0);head.rotation.z=k<.05?Math.sin(tI*.9)*.1:-body.rotation.z*.4;head.rotation.y=k<.05?Math.sin(tI*.55)*.28:head.rotation.y*.9;
+   // ears swing on a little spring so they flop with every bounce
+   for(let i=0;i<2;i++){const E=ears[i],tgt=-E.sd*(.28+.12*r+(air?.25:0))+Math.cos(ph)*.08*k*E.sd;earV[i]+=((tgt-E.g.rotation.z)*90-earV[i]*9)*dt;E.g.rotation.z+=earV[i]*dt;E.g.rotation.x=-.2*r-(air?.25:0)}
+   tail.rotation.z=Math.sin(tI*(8+6*k))*(.35+.2*k);tail.rotation.x=-.5-.3*r;
    blink-=dt;const bs=blink<0?(blink<-.13?(blink=2+Math.random()*3.5,1):.12):1;for(const e of eyes)e.scale.y=bs}
 
   /* camera: a ray from the courier back to the camera, pulled in front of any wall it meets */
