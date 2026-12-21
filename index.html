@@ -609,8 +609,12 @@ const MAP=[
 const FILE=f=>f==='crm'?crm:f==='ht'?ht:chan;
 let crm=null,ht=null,chan=null,rows=[],filter='handle',dl=null,mapped=false,list=[],slipAt=-1,opener=null;
 
-function load(){let s={};try{s=JSON.parse(localStorage.getItem('lkn3')||'{}')}catch(e){}for(const f of FIELDS)$(f).value=s[f]??DEF[f]}
-function save(){const s={};for(const f of FIELDS)s[f]=$(f).value;try{localStorage.setItem('lkn3',JSON.stringify(s))}catch(e){}}
+/* only rules a person actually edited are stored (key lkn4); everything else follows the defaults of the newest version.
+   The old key lkn3 held a full snapshot saved on every run, which froze old or empty rules, so it is dropped. */
+const KEEP=['ltype','load','sign','hub'];
+function load(){let s={};try{localStorage.removeItem('lkn3');s=JSON.parse(localStorage.getItem('lkn4')||'{}')}catch(e){}
+ for(const f of FIELDS){let v=s[f]??DEF[f];if(KEEP.includes(f)&&!String(v).trim())v=DEF[f];$(f).value=v}}
+function save(){const s={};for(const f of FIELDS)if(String($(f).value)!==String(DEF[f]))s[f]=$(f).value;try{localStorage.setItem('lkn4',JSON.stringify(s))}catch(e){}}
 const kws=s=>String(s).split(',').map(norm).filter(Boolean);
 const has=(list,t)=>list.find(k=>t.includes(k));
 
@@ -687,7 +691,7 @@ function detectBC(raw,strict,P,my){
  return{name,kind:best.x.kind,days:best.x.days}}
 
 function run(opts={}){
- save();$('hubName').textContent=$('hub').value.trim()||'HUB';
+ $('hubName').textContent=$('hub').value.trim()||'HUB';
  if(!crm||!ht||!mapped){render(opts);return}
  const S={hrs:+$('hrs').value||0,signH:+$('signH').value||0,my:$('hub').value.trim(),P:prefixes(),
   LD:kws($('load').value),SK:kws($('skip').value),CK:kws($('check').value),LT:kws($('ltype').value),B2:kws($('bill2').value),ER:kws($('err').value),SH:kws($('shipped').value),FSC:kws($('fsScan').value),HO:kws($('hubOut').value),
@@ -1125,8 +1129,8 @@ $('demo').addEventListener('click',()=>{
  $('msg').textContent='Đang xem dữ liệu mẫu, dựng lại từ các tình huống thật.';
  setupMap();run({intro:true})});
 
-for(const f of FIELDS)$(f).addEventListener('input',()=>{clearTimeout(run.t);run.t=setTimeout(()=>run({anim:true}),350)});
-$('reset').addEventListener('click',()=>{try{localStorage.removeItem('lkn3')}catch(e){}load();run({anim:true});toast('Đã khôi phục quy tắc mặc định')});
+for(const f of FIELDS)$(f).addEventListener('input',()=>{save();clearTimeout(run.t);run.t=setTimeout(()=>run({anim:true}),350)});
+$('reset').addEventListener('click',()=>{try{localStorage.removeItem('lkn4');localStorage.removeItem('lkn3')}catch(e){}load();run({anim:true});toast('Đã khôi phục quy tắc mặc định')});
 
 
 load();buildTabs();$('hubName').textContent=$('hub').value.trim()||'HUB';render();
