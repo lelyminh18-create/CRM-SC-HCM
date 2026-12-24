@@ -449,6 +449,7 @@ html.walking,html.walking body{overflow:hidden!important;overscroll-behavior:non
 @media(max-width:760px){.walkfab{top:12px;right:12px;min-height:42px;font-size:14.5px}
  .wmis{top:max(66px,env(safe-area-inset-top));left:12px;right:12px;transform:none;max-width:none}
  .wzone{top:24%}.wnote{top:38%}}
+.wtr>#wGfx.say .lb{display:inline!important}
 </style>
 </head>
 <body>
@@ -515,6 +516,7 @@ html.walking,html.walking body{overflow:hidden!important;overscroll-behavior:non
    <button class="wact" id="wAct" type="button" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h12M11 6l6 6-6 6"/><path d="M21 4v16"/></svg>Mở công cụ phân luồng</button>
    <div class="wtr">
     <button class="wchar wpanel wmp" id="wMp" type="button" title="Chơi cùng đồng nghiệp"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c1-3.5 3.4-5.5 6-5.5s5 2 6 5.5M15 15c2.6-.4 4.8 1.2 6 4.5"/></svg><span class="lb">Chơi cùng</span><b id="wMpN"></b></button>
+    <button class="wchar wpanel" id="wGfx" type="button" title="Đổi độ nét hình ảnh"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg><span class="lb"></span></button>
     <button class="wchar wpanel" id="wQuest" type="button" title="Nhiệm vụ (M)" aria-expanded="false" aria-controls="wQ"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3v18M5 4h12l-2.500 4L17 12H5"/></svg><span class="lb">Nhiệm vụ</span></button>
     <button class="wchar wpanel" id="wChatB" type="button" title="Chat (Enter)" aria-label="Chat"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
     <button class="wchar wpanel" id="wWave" type="button" title="Vẫy tay chào (G)" aria-label="Vẫy tay chào"><svg class="ic" viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 013 0V12M11 11V5a1.5 1.5 0 013 0v6M14 11V6.5a1.5 1.5 0 013 0V14c0 4-2.5 7-6.5 7S5 18.5 4 15.5l-1-3a1.5 1.5 0 012.6-1.3L8 14"/></svg></button>
@@ -1938,20 +1940,15 @@ function build(){
  window.__waterU=()=>waterU;window.__nightE=()=>NIGHTE;
  /* ---------- adaptive quality: measure frame time, step down resolution and update rates on slow machines ---------- */
  {const dpr=window.devicePixelRatio||1;
-  const TIERS=[{pr:Math.min(dpr,1.25),w:2,sh:1},{pr:1,w:2,sh:1},{pr:.85,w:3,sh:2},{pr:.72,w:6,sh:3}];
-  let tier=0,n=0,buf=[],settle=2,bad=0,good=0;
+  const TIERS=[{pr:Math.min(2,Math.max(dpr,1.25)),w:1,sh:1},{pr:1,w:2,sh:1},{pr:.72,w:6,sh:3}];
+  let tier=0,n=0;try{tier=Math.max(0,Math.min(2,+localStorage.getItem('hubQ')||0))}catch(e){}
   if(WATER){const ob=WATER.onBeforeRender;WATER.onBeforeRender=function(...a){if(n%TIERS[tier].w===0)ob.apply(this,a)}}
-  const apply=()=>{R.setPixelRatio(TIERS[tier].pr);R.setSize(SW,SH,false);settle=1.5;buf=[]};
+  const apply=()=>{R.setPixelRatio(TIERS[tier].pr);R.setSize(SW,SH,false)};{const b=$('wGfx'),t=b.querySelector('.lb'),N=['Nét nhất','Vừa','Nhẹ máy'],nm=()=>{t.textContent='Hình: '+N[tier]};nm();let h=0;b.addEventListener('click',()=>{b.classList.add('say');clearTimeout(h);h=setTimeout(()=>b.classList.remove('say'),2600);tier=(tier+1)%3;try{localStorage.setItem('hubQ',tier)}catch(e){}nm();apply()})}setTimeout(apply,0);
   // judged on the median of ~90 frames; stalls (tab switches, warm-up after returning) are ignored
   window.__perf=(dt,raw)=>{n++;if(n%TIERS[tier].sh===0)R.shadowMap.needsUpdate=true;
-   if(settle>0){settle-=dt;return}
-   if(!(raw>0)||raw>.1)return;
-   buf.push(raw);if(buf.length<90)return;
-   buf.sort((x,y)=>x-y);const med=buf[buf.length>>1];buf=[];
-   if(med>1/36){good=0;if(++bad>=2&&tier<TIERS.length-1){tier++;bad=0;apply()}}
-   else{bad=0;if(med<1/55&&tier>0){if(++good>=3){tier--;good=0;apply()}}else good=0}};
+  };
   // coming back to the tab, the window or the scene: start again from full sharpness, like a reload
-  window.__perfWake=()=>{bad=0;good=0;if(tier!==0){tier=0;apply()}else{settle=2;buf=[]}};
+  window.__perfWake=()=>{};
   window.__forceShadow=()=>{R.shadowMap.needsUpdate=true}}
  /* ---------- a starry night: a dome of stars with a faint milky band and a moon, following the camera ---------- */
  {const NS=4200,pos=new Float32Array(NS*3),col=new Float32Array(NS*3);let rr=7;const rn=()=>(rr=(rr*16807)%2147483647)/2147483647;
@@ -1993,7 +1990,7 @@ function build(){
   setTimeout(()=>load(0),1800);
   window.__draw=dt=>{const pr=R.getPixelRatio();
    // the finish needs the full-quality tier; if the machine has had to drop below it for a while, stay off for this visit
-   if(pr<.99){lowT+=dt;if(lowT>4)dead=true}else lowT=0;
+   
    window.__lin=!(!comp||dead||pr<.99||window.__noFx);if(!window.__lin){R.render(S,cam);if(window.__ovl&&window.__ovl.on())window.__ovl.draw(null,null);return}
    R.getSize(v2);if(v2.x!==lw||v2.y!==lh||pr!==lp){lw=v2.x;lh=v2.y;lp=pr;comp.setPixelRatio(pr);comp.setSize(v2.x,v2.y);if(fxaa)fxaa.uniforms.resolution.value.set(1/(v2.x*pr),1/(v2.y*pr))}
    const e=NIGHTE;bloom.strength=(.14+e*.72)*(1-.62*e*Math.min(1,Math.abs(window.__dim||0)*1.4));bloom.threshold=.9-e*.42;bloom.radius=.42+e*.2;
